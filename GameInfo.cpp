@@ -1,0 +1,76 @@
+#include "GameInfo.h"
+
+
+void GameInfo::SetPhysicsSimulate(bool Physics)
+{
+	m_PhysicsSimulate = Physics;
+}
+
+void GameInfo::SetGravityAccel(float Accel)
+{
+	m_GravityAccel = Accel;
+}
+
+void GameInfo::SetJumpVelocity(float JumpVelocity)
+{
+	m_JumpForce = JumpVelocity;
+}
+
+void GameInfo::SetJumpForce(float jumpForce)
+{
+	m_JumpForce = jumpForce;
+}
+
+void GameInfo::SetGravity(float gravity)
+{
+	m_GravityAccel = gravity;
+}
+
+void GameInfo::Land()
+{
+	m_VelocityY = 0.f;
+	m_Ground = true;
+}
+
+void GameInfo::AirBone()
+{
+	m_VelocityY = 0.f;
+	m_Ground = false;
+}
+
+bool GameInfo::isGrounded() const
+{
+	return m_Ground;
+}
+
+void GameInfo::CutJumpShort()
+{
+	if (!m_Ground && m_VelocityY < 0.f)
+	{
+		m_VelocityY *= 0.6f;
+	}
+}
+
+
+void GameInfo::UpdatePhysics(sf::RectangleShape& knight, float deltaTime)
+{
+	if (!m_PhysicsSimulate)
+	{
+		return;
+	}
+
+	if (!m_Ground)
+	{
+		m_VelocityY += m_GravityAccel * deltaTime;
+	}
+
+	knight.move(sf::Vector2f(0.f, m_VelocityY * deltaTime));
+
+	sf::Vector2f pos = knight.getPosition();
+	if (pos.y >= 500.f)
+	{
+		knight.setPosition(sf::Vector2f(pos.x, 500.f));
+		m_VelocityY = 0.f;
+		m_Ground = true;
+	}
+}
