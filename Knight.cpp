@@ -105,7 +105,7 @@ void Knight::Update(float deltaTime, Hornet& hornet)
 		bool isFocusKeyDown = Keyboard::isKeyPressed(Keyboard::Key::C);
 
 		bool hasEnoughSoul = soul >= focusCost;
-		bool needsHeal = knighthp < 6;
+		bool needsHeal = knighthp < 5;
 
 		//C키를 눌러서 회복 시작
 		if (!Keyboard::isKeyPressed(Keyboard::Key::C))
@@ -317,7 +317,7 @@ bool Knight::isKnightAlive() const
 void Knight::Reset(float startX, float startY)
 {
 	// 체력과 위치 초기화
-	knighthp = 6;
+	knighthp = 5;
 	k_shape.setPosition(Vector2f(startX, startY));
 
 	//외형 초기화

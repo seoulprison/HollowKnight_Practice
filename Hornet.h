@@ -9,13 +9,19 @@ using namespace sf;
 //Hornet의 공격패턴
 enum class HornetState
 {
-	Chase,
+	Step,
+	Backstep,
 	Dash,
+
+	Jump,
+		
 	ThrowNail,
 	ReturnNail,
+	
 	HarpoonThread,
+	
 	Stamp,
-	Recover,
+
 	BeforePattern
 };
 
@@ -34,6 +40,15 @@ enum class StampPatterns
 	StampDash,
 	StampWait,
 	Chase
+};
+
+//Jump후 4지 선다
+enum class JumpFollowUp
+{
+	Land,
+	Step,
+	Stamp,
+	HarpoonThread
 };
 
 class Hornet
@@ -63,7 +78,16 @@ private:
 	//호넷의 물리법칙을 위한 것
 	GameInfo hornetPhysics;
 
-	//호넷의 바늘
+	//호넷의 Step Pattern을 위한 정의
+	Clock m_stepTimer;
+	float m_stepDuration = 0.5f;
+	float m_stepDirection;
+	
+	//호넷의 Jump Pattern을 위한 정의
+	JumpFollowUp m_jumpfollowup;
+	float m_jumpDirection = 1.f;
+
+	//호넷의 바늘 투척 패턴을 위한 정의
 	RectangleShape t_shape;
 	bool isNailThrowing = false;
 	Vector2f nailDirection;
@@ -91,13 +115,23 @@ private:
 	Clock stampWaitTimer;
 	float stampWaitDuration = 0.3f;
 
-	//공격후 recover를 위한 함수
-	Clock recoverTimer;
-	float RecoverDuration = 0.4f;
-
 	//공격전 전조를 위한 함수
 	Clock beforePatternTimer;
 	float BeforePatternDuration = 0.3f;
+	float m_currentWarningDuration = 0.2f;
+
+	//공격후 pattern을 선택하기 위한 함수
+	void StartBeforePattern();
+
+	//JumpPattern을 위한 함수
+	Clock m_jumpTimer;
+	float m_airHarpoonDelay = 0.15f;
+	bool m_isAirHarpoon = false;
+
+	//호넷이 탈출 하는지 하지 않는지
+	bool m_isEscaping = false;
+	Vector2f m_escapeTarget;
+	Vector2f m_escapeDirection;
 
 	//Hornet의 텍스처를 위한것
 	Texture hornetTexture;
