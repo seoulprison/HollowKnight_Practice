@@ -12,9 +12,10 @@ BattleUI battleui;
 
 enum class GameState
 {
+	MainMenu,
 	InBattle,
 	Victory,
-	Defeat
+	Defeat,
 };
 
 int main()
@@ -28,7 +29,25 @@ int main()
 	
 	//현재 게임 상태 변수
 	GameState gamestate;
-	gamestate = GameState::InBattle;
+	gamestate = GameState::MainMenu;
+
+	//폰트를 위한 함수
+	Font menuFont;
+	Text titleText(menuFont);
+	Text startText(menuFont);
+
+	menuFont.openFromFile("Assets/Font/TrajanPro-Regular.ttf");
+
+	titleText.setString("HOLLOW KNIGHT");
+	titleText.setCharacterSize(56);
+	titleText.setFillColor(Color::White);
+	titleText.setPosition(Vector2f(390.f, 220.f));
+
+	startText.setString("PRESS ENTER TO START");
+	startText.setCharacterSize(30);
+	startText.setFillColor(Color::White);
+	startText.setPosition(Vector2f(390.f, 110.f));
+
 	
 	//메인 루프
 	while (window.isOpen())
@@ -39,6 +58,23 @@ int main()
 		{
 			if (event->is<sf::Event::Closed>())
 				window.close();	
+		}
+
+		//현재 게임상태가 메인메뉴일때
+		if (gamestate == GameState::MainMenu)
+		{
+			if (Keyboard::isKeyPressed(Keyboard::Key::Enter))
+			{
+				knight.Reset(100.f, 620.f);
+				hornet.HornetReset(950.f, 620.f);
+
+				gamestate = GameState::InBattle;
+			}
+
+			if (Keyboard::isKeyPressed(Keyboard::Key::Escape))
+			{
+				window.close();
+			}
 		}
 
 		if (gamestate == GameState::InBattle)
@@ -70,6 +106,12 @@ int main()
 		knight.Render(window);
 		hornet.Render(window);
 		battleui.Render(window, knight);
+
+		if (gamestate == GameState::MainMenu)
+		{
+			window.draw(titleText);
+			window.draw(startText);
+		}
 
 		window.display();
 	}
