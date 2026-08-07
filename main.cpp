@@ -6,8 +6,8 @@
 using namespace std;
 using namespace sf;
 
-Knight knight(100.f, 500.f);
-Hornet hornet(600.f, 500.f);
+Knight knight(100.f, 620.f);
+Hornet hornet(950.f, 620.f);
 BattleUI battleui;
 
 enum class GameState
@@ -20,7 +20,7 @@ enum class GameState
 int main()
 {
 	//메인 화면이 켜지고 꺼질때 까지 루프
-	sf::RenderWindow window(sf::VideoMode({800, 600}), "HollowKnight");
+	sf::RenderWindow window(sf::VideoMode({1280, 720}), "HollowKnight");
 	window.setFramerateLimit(60);
 
 	//시계 시작
@@ -58,8 +58,8 @@ int main()
 		{
 			if (Keyboard::isKeyPressed(Keyboard::Key::R))
 			{
-				hornet.HornetReset(600.f, 500.f);
-				knight.Reset(100.f, 500.f);
+				hornet.HornetReset(950.f, 620.f);
+				knight.Reset(100.f, 620.f);
 				gamestate = GameState::InBattle;
 			}
 		}

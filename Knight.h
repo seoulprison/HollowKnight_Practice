@@ -42,6 +42,10 @@ private:
 	Texture knightAttackTexture;
 	Sprite knightAttackSprite;
 
+	//Attack Effect Texture & Sprite
+	Texture AttackEffectTexture;
+	Sprite AttackEffectSprite;
+
 	//영혼 시스템
 	float soul = 0;
 	float maxSoul = 99;
@@ -60,6 +64,10 @@ private:
 
 	//점프키를 짧게 눌렀는지
 	bool wasJumpKeyDown = false;
+
+	//공격할때 공격의 위치 계산
+	bool attackLookRight;
+	Vector2f attackEffectPosition;
 
 public:
 	Knight(float startX, float startY);
