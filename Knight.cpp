@@ -9,6 +9,7 @@ using namespace std;
 
 Knight::Knight(float startX, float startY)
 	:k_speed(200.f), invincibilityduration(2.0f), knightSprite(knightTexture), knightAttackSprite(knightAttackTexture)
+	, AttackEffectSprite(AttackEffectTexture)
 {
 	//knight의 크기 설정
 	k_shape.setSize(Vector2f(40.f, 80.f));
@@ -18,7 +19,8 @@ Knight::Knight(float startX, float startY)
 	k_shape.setPosition(sf::Vector2f(startX, startY));
 
 	//히트박스 설정
-	attackHitbox.setSize(Vector2f(60.f, 30.f));
+	attackHitbox.setSize(Vector2f(80.f, 60.f));
+	attackHitbox.setOrigin(Vector2f(40.f, 30.f));
 	attackHitbox.setFillColor(Color::Yellow);
 
 	//점프를 하기위해 플레이어에게 물리 법칙을 적용
@@ -45,6 +47,15 @@ Knight::Knight(float startX, float startY)
 	knightAttackSprite.setOrigin(Vector2f(80.5f, 150.f));
 
 	knightAttackSprite.setPosition(Vector2f(startX + 25.f, startY + 50.f));
+
+	//Knihgt Attack Effect Texture & Sprite
+	if (!AttackEffectTexture.loadFromFile("Assets/Prototype/Attack_Effect.PNG"))
+	{
+		cout << "Attack_Effect 스프라이트를 불러오지 못했습니다." << endl;
+	}
+	AttackEffectSprite.setTexture(AttackEffectTexture, true);
+	AttackEffectSprite.setOrigin(Vector2f(80.f, 70.f));
+	AttackEffectSprite.setPosition(Vector2f(startX + 25.f, startY + 50.f));
 	
 }
 
@@ -125,7 +136,7 @@ void Knight::Update(float deltaTime, Hornet& hornet)
 		}
 
 		//기본적인 조작 법
-		if (isFocusing == false)
+		if (isFocusing == false && isAttacking == false)
 		{
 			if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Left))
 			{
@@ -153,9 +164,9 @@ void Knight::Update(float deltaTime, Hornet& hornet)
 			//플레이어의 화면이 전환되더라도 그 쪽을 바라보게 하기
 			Vector2f pos = k_shape.getPosition();
 
-			if (pos.x > 750.f)
+			if (pos.x > 1240.f)
 			{
-				k_shape.setPosition(Vector2f(750.f, pos.y));
+				k_shape.setPosition(Vector2f(1240.f, pos.y));
 			}
 			if (pos.x < 0.f)
 			{
@@ -168,18 +179,21 @@ void Knight::Update(float deltaTime, Hornet& hornet)
 				attackClock.restart();
 				cooldownClock.restart();
 				canAttack = false;
+				attackLookRight = lookatright;
 
 				//플레이어의 위치를 새로 얻기
 				Vector2f attackPos = k_shape.getPosition();
 				//히트박스를 플레이어 오른쪽에 둔다.
 				if (lookatright)
 				{
-					attackHitbox.setPosition(Vector2f(attackPos.x + 50.f, attackPos.y));
+					attackHitbox.setPosition(Vector2f(attackPos.x + 80.f, attackPos.y));
+					attackEffectPosition = Vector2f(attackPos.x + 70.f, attackPos.y + 20.f);
 				}
 				//히트박스를 플레이어 왼쪽에 둔다.
 				else
 				{
-					attackHitbox.setPosition(Vector2f(attackPos.x - 50.f, attackPos.y));
+					attackHitbox.setPosition(Vector2f(attackPos.x - 40.f, attackPos.y));
+					attackEffectPosition = Vector2f(attackPos.x - 40.f, attackPos.y + 20.f);
 				}
 
 				if (attackHitbox.getGlobalBounds().findIntersection(hornet.GetGlobalBounds()))
@@ -227,10 +241,20 @@ void Knight::Update(float deltaTime, Hornet& hornet)
 		{
 			knightSprite.setScale(Vector2f(1.f, 1.f));
 		}
+
+		if (attackLookRight)
+		{
+			AttackEffectSprite.setScale(Vector2f(-1.f, 1.f));
+		}
+		else
+		{
+			AttackEffectSprite.setScale(Vector2f(1.f, 1.f));
+		}
 		
 		Vector2f knightPos = k_shape.getPosition();
 		knightSprite.setPosition(Vector2f(knightPos.x + 20.f, knightPos.y + 50.f));
 		knightAttackSprite.setPosition(Vector2f(knightPos.x + 20.f, knightPos.y + 50.f));
+		AttackEffectSprite.setPosition(attackEffectPosition);
 	}
 }
 
@@ -245,12 +269,13 @@ void Knight::Render(RenderWindow& window)
 	if (isAttacking == true)
 	{
 		window.draw(knightAttackSprite);
+		window.draw(AttackEffectSprite);
 	}
 	else
 	{
 		window.draw(knightSprite);
 	}
-	
+		
 }
 
 void Knight::knighTakeDamage()

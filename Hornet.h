@@ -127,9 +127,13 @@ private:
 	Texture hornetJumpTexture;
 	Sprite hornetJumpSprite;
 
-	//이펙트
+	//이펙트를 나타내기 위한 Texture
 	Texture HapoonEffectTexture;
 	Sprite HapoonEffectSprite;
+
+	//Weapon을 나타내기 위한 texture
+	Texture hornetWeaponTexture;
+	Sprite hornetWeaponSprite;
 
 public:
 

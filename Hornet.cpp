@@ -11,14 +11,15 @@ using namespace sf;
 Hornet::Hornet(float startX, float startY):m_state(HornetState::Chase), nextpattern(HornetState::Chase), m_speed(100.f), m_dashDuration(0.3f), t_speed(650.0f), stampPatterns(StampPatterns::Chase),
 hornetSprite(hornetTexture), hornetDashSprite(hornetDashTexture), hornetThrowSprite(hornetThrowTexture),
 hornetReturnSprite(hornetReturnTexture), hornetHapoonSprite(hornetHapoonTexture), hornetStampSprite(hornetStampTexture), hornetJumpSprite(hornetJumpTexture), HapoonEffectSprite(HapoonEffectTexture)
+,hornetWeaponSprite(hornetWeaponTexture)
 {
-	m_shape.setSize(Vector2f(40.f, 160.f));
-	m_shape.setOrigin(Vector2f(0.f, 110.f));
+	m_shape.setSize(Vector2f(40.f, 120.f));
+	m_shape.setOrigin(Vector2f(0.f, 70.f));
 	m_shape.setFillColor(Color::Red);
 	m_shape.setOutlineColor(Color::Red);
 	m_shape.setPosition(sf::Vector2f(startX, startY));
 
-	t_shape.setSize(Vector2f(25.f, 10.f));
+	t_shape.setSize(Vector2f(40.f, 10.f));
 	t_shape.setFillColor(Color::Cyan);
 	t_shape.setOutlineColor(Color::Cyan);
 
@@ -108,6 +109,15 @@ hornetReturnSprite(hornetReturnTexture), hornetHapoonSprite(hornetHapoonTexture)
 	HapoonEffectSprite.setOrigin(Vector2f(effectSize.x / 2.f, effectSize.y / 2.f));
 	float effectScale = (threadRadius * 2.f) / effectSize.x;
 	HapoonEffectSprite.setScale(Vector2f(effectScale, effectScale));
+
+	//Hornet Weapon Texture & Sprite
+	if (!hornetWeaponTexture.loadFromFile("Assets/Prototype/weapon.PNG"))
+	{
+		cout << "Weapon 스프라이트를 불러오지 못했습니다. " << endl;
+	}
+	hornetWeaponSprite.setTexture(hornetWeaponTexture,true);
+	hornetWeaponSprite.setOrigin(Vector2f(150.f, 240.f));
+	hornetWeaponSprite.setPosition(Vector2f(startX + 25.f, startY - 10.f));
 	
 	//Hornet Png들의 크기 조정( 밸런스 패치를 위함)
 	hornetSprite.setScale({ 0.8f, 0.8f });
@@ -118,12 +128,23 @@ hornetReturnSprite(hornetReturnTexture), hornetHapoonSprite(hornetHapoonTexture)
 	hornetJumpSprite.setScale({ 0.8f, 0.8f });
 	hornetStampSprite.setScale({ 0.8f, 0.8f });
 	HapoonEffectSprite.setScale({ 0.6f, 0.6f });
+	hornetWeaponSprite.setScale({ 0.6f, 0.6f });
 }
 
 //Hornet의 전투를 나타내는 함수
 void Hornet::Update(float deltaTime, const Vector2f& playerPos, bool IsInAir)
 {
 	Vector2f enemyPos = m_shape.getPosition();
+
+	if (enemyPos.x > 1240.f)
+	{
+		m_shape.setPosition(Vector2f(1240.f, enemyPos.y));
+	}
+	if (enemyPos.x < 0.f)
+	{
+		m_shape.setPosition(Vector2f(0.f, enemyPos.y));
+	}
+
 	if (isHornetDead==false)
 	{
 		switch (m_state)
@@ -143,7 +164,7 @@ void Hornet::Update(float deltaTime, const Vector2f& playerPos, bool IsInAir)
 			}
 
 			//2. 2초가 지나면 무작위로 패턴 결정
-			if (m_patternClock.getElapsedTime().asSeconds() >= 1.0f)
+			if (m_patternClock.getElapsedTime().asSeconds() >= 0.5f)
 			{
 				m_state = HornetState::BeforePattern;
 				beforePatternTimer.restart();
@@ -151,13 +172,13 @@ void Hornet::Update(float deltaTime, const Vector2f& playerPos, bool IsInAir)
 				
 				int number = rand() % 100 + 1;
 
-				if (number > 70)
+				if (number > 65)
 				{
 					//대쉬 상태로 진입할 때 방향 고정
 					nextpattern = HornetState::Dash;
 				}
 				// 확률에 따라 다른 패턴 사용
-				else if(number > 40 && number <= 70)
+				else if(number > 40 && number <= 65)
 				{
 					nextpattern = HornetState::ThrowNail;
 				}
@@ -222,17 +243,17 @@ void Hornet::Update(float deltaTime, const Vector2f& playerPos, bool IsInAir)
 
 		case HornetState::Dash:
 		{
-			m_shape.setSize(Vector2f(100.f, 40.f));
+			m_shape.setSize(Vector2f(60.f, 40.f));
 
 			if (m_dashDirection.x >= 0.f)
 			{
-				// 오른쪽 대쉬
-				m_shape.setOrigin(Vector2f(80.f, 0.f));
+				//오른쪽 대쉬
+				m_shape.setOrigin(Vector2f(50.f, 20.f));
 			}
 			else
 			{
-				// 왼쪽 대쉬
-				m_shape.setOrigin(Vector2f(80.f, 0.f));
+				//왼쪽 대쉬
+				m_shape.setOrigin(Vector2f(50.f, 20.f));
 			}
 			
 			float dashSpeed = 1000.f;
@@ -246,8 +267,8 @@ void Hornet::Update(float deltaTime, const Vector2f& playerPos, bool IsInAir)
 
 			if (m_dashTimer.getElapsedTime().asSeconds() >= m_dashDuration)
 			{
-				m_shape.setSize(Vector2f(40.f, 160.f));
-				m_shape.setOrigin(Vector2f(0.f, 110.f));
+				m_shape.setSize(Vector2f(40.f, 120.f));
+				m_shape.setOrigin(Vector2f(0.f, 70.f));
 				m_state = HornetState::Recover;
 				recoverTimer.restart();
 			}
@@ -385,20 +406,20 @@ void Hornet::Update(float deltaTime, const Vector2f& playerPos, bool IsInAir)
 			}
 			else if (stampPatterns == StampPatterns::StampDash)
 			{
-				m_shape.setSize(Vector2f(100.f, 40.f));
+				m_shape.setSize(Vector2f(60.f, 40.f));
 												
 				float stampSpeed = 1200.0f;
 				m_shape.move(m_dashDirection * stampSpeed * deltaTime);
 
-				if (m_shape.getPosition().y >= 500.f)
+				if (m_shape.getPosition().y >= 620.f)
 				{
-					m_shape.setPosition({ m_shape.getPosition().x,500.f });
+					m_shape.setPosition({ m_shape.getPosition().x,620.f });
 
 					hornetPhysics.Land();
 
 					stampPatterns = StampPatterns::Chase;
-					m_shape.setSize(Vector2f(40.f, 160.f));
-					m_shape.setOrigin(Vector2f(0.f, 110.f));					
+					m_shape.setSize(Vector2f(40.f, 120.f));
+					m_shape.setOrigin(Vector2f(0.f, 70.f));
 					m_state = HornetState::Recover;
 					recoverTimer.restart();
 				}
@@ -452,9 +473,11 @@ void Hornet::Update(float deltaTime, const Vector2f& playerPos, bool IsInAir)
 		hornetThrowSprite.setScale(Vector2f(spriteScaleX, 0.8f));
 		hornetReturnSprite.setScale(Vector2f(spriteScaleX, 0.8f));
 		hornetHapoonSprite.setScale(Vector2f(spriteScaleX, 0.8f));
+		hornetWeaponSprite.setScale(Vector2f(spriteScaleX, 0.8f));
 
 		//렌더링을 위해 호넷의 위치를 다시 받음
 		Vector2f hornetPos = m_shape.getPosition();
+		Vector2f weaponPos = t_shape.getPosition();
 		hornetSprite.setPosition(Vector2f(hornetPos.x + 20.f, hornetPos.y + 60.f));
 		hornetDashSprite.setPosition(Vector2f(hornetPos.x + 20.f, hornetPos.y + 110.f));
 		hornetThrowSprite.setPosition(Vector2f(hornetPos.x + 20.f, hornetPos.y + 60.f));
@@ -463,6 +486,17 @@ void Hornet::Update(float deltaTime, const Vector2f& playerPos, bool IsInAir)
 		hornetJumpSprite.setPosition(Vector2f(hornetPos.x + 20.f, hornetPos.y + 60.f));
 		hornetStampSprite.setPosition(Vector2f(hornetPos.x + 40.f, hornetPos.y + 0.f));
 		HapoonEffectSprite.setPosition(Vector2f(hornetPos.x + 20.f, hornetPos.y - 55.f));
+		if (HornetLooksRight)
+		{
+			hornetWeaponSprite.setPosition(
+				Vector2f(weaponPos.x + 70.f, weaponPos.y + 190.f));
+		}
+		else
+		{
+			hornetWeaponSprite.setPosition(
+				Vector2f(weaponPos.x - 70.f, weaponPos.y + 190.f));
+		}
+
 	}
 }
 
@@ -483,10 +517,12 @@ void Hornet::Render(sf::RenderWindow& window)
 	if (m_state == HornetState::ThrowNail)
 	{
 		window.draw(hornetThrowSprite);
+		window.draw(hornetWeaponSprite);
 	}
 	if (m_state == HornetState::ReturnNail)
 	{
 		window.draw(hornetReturnSprite);
+		window.draw(hornetWeaponSprite);
 	}
 	if (m_state == HornetState::HarpoonThread)
 	{
@@ -594,8 +630,8 @@ void Hornet::HornetReset(float startX, float startY)
 	isHornetDead = false;
 	m_phase = Hornetphase::phase1;
 	m_state = HornetState::Chase;
-	m_shape.setSize(Vector2f(50.f, 160.f));
-	m_shape.setOrigin(Vector2f(0.f, 110.f));
+	m_shape.setSize(Vector2f(40.f, 120.f));
+	m_shape.setOrigin(Vector2f(0.f, 70.f));
 	m_shape.setFillColor(Color::Red);
 	m_shape.setOutlineColor(Color::Red);
 	m_shape.setPosition(sf::Vector2f(startX, startY));

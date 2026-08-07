@@ -67,9 +67,9 @@ void GameInfo::UpdatePhysics(sf::RectangleShape& knight, float deltaTime)
 	knight.move(sf::Vector2f(0.f, m_VelocityY * deltaTime));
 
 	sf::Vector2f pos = knight.getPosition();
-	if (pos.y >= 500.f)
+	if (pos.y >= 620.f)
 	{
-		knight.setPosition(sf::Vector2f(pos.x, 500.f));
+		knight.setPosition(sf::Vector2f(pos.x, 620.f));
 		m_VelocityY = 0.f;
 		m_Ground = true;
 	}
