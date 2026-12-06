@@ -1,15 +1,15 @@
-#pragma once
+ï»¿#pragma once
 #include <SFML/Graphics.hpp>
 
 class GameInfo
 {
 protected:
-	bool m_PhysicsSimulate = false; //¹°¸®¹ıÄ¢À» Àû¿ëÇÒ ´ë»óÀ» ¼±ÅÃ ±âº»ÀûÀ¸·Î false
-	bool m_Ground = true; //Áö¸éÀº ±âº»ÀûÀ¸·Î True
-	float m_GravityAccel = 1200.f; //Áß·Â°¡¼Óµµ ÀÓÀÇ ¼³Á¤
+	bool m_PhysicsSimulate = false; //ë¬¼ë¦¬ë²•ì¹™ì„ ì ìš©í•  ëŒ€ìƒì„ ì„ íƒ ê¸°ë³¸ì ìœ¼ë¡œ false
+	bool m_Ground = true; //ì§€ë©´ì€ ê¸°ë³¸ì ìœ¼ë¡œ True
+	float m_GravityAccel = 1200.f; //ì¤‘ë ¥ê°€ì†ë„ ì„ì˜ ì„¤ì •
 	float m_VelocityY = 0.f;
 	float m_VelocityX = 0.f;
-	float m_JumpForce = -800.f; //¶Ù¾î¿À¸£´Â ¼Óµµ Á¶Á¤
+	float m_JumpForce = -800.f; //ë›°ì–´ì˜¤ë¥´ëŠ” ì†ë„ ì¡°ì •
 
 public:
 	void SetPhysicsSimulate(bool Physics);
@@ -42,5 +42,9 @@ public:
 	void UpdatePhysics(sf::RectangleShape& knight, float deltaTime);
 
 	void StopInAir();
+
+	void ApplyKnockback(float velocityX, float velocityY);
+
+	void StopHorizontalMovement();
 };
 

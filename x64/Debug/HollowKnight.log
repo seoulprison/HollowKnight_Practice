@@ -1,3 +1,0 @@
-﻿  main.cpp
-C:\Users\user\Desktop\Hollow Knight\HollowKnight\HollowKnight\main.cpp(39,23): warning C4834: [[nodiscard]] 특성이 포함된 함수의 반환 값을 버리는 중입니다.
-  HollowKnight.vcxproj -> C:\Users\user\Desktop\Hollow Knight\HollowKnight\x64\Debug\HollowKnight.exe

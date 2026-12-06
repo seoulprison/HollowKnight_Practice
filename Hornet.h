@@ -1,31 +1,49 @@
-#pragma once
+ï»¿#pragma once
 #include <SFML/Graphics.hpp>
 #include "GameInfo.h"
 #include <iostream>
+#include "HornetAnimation.h"
 
 using namespace std;
 using namespace sf;
 
-//HornetÀÇ °ø°İÆĞÅÏ
+//Hornetì˜ ê³µê²©íŒ¨í„´
 enum class HornetState
 {
+	Dialogue,
+	StartBossFight,
+	
 	Step,
 	Backstep,
+	
 	Dash,
+	DashRecover,
 
 	Jump,
 		
 	ThrowNail,
+	NailMaxRange,
 	ReturnNail,
-	
+	ThrowRecover,
+		
 	HarpoonThread,
+	HarpoonRecover,
 	
+	HarpoonAirAntic,
+
 	Stamp,
 
-	BeforePattern
+	BeforePattern,
+
+	Stun,
+	StunRecover,
+
+	Wounded,
+	EscapeAntic,
+	Escape
 };
 
-//HornetÀÇ ÆäÀÌÁî
+//Hornetì˜ í˜ì´ì¦ˆ
 enum class Hornetphase
 {
 	phase1,
@@ -33,162 +51,269 @@ enum class Hornetphase
 	phase3
 };
 
-//Stamp ÆĞÅÏÀ» À§ÇÑ °Íµé
+//Stamp íŒ¨í„´ì„ ìœ„í•œ ê²ƒë“¤
 enum class StampPatterns
 {
 	StampRise,
 	StampDash,
 	StampWait,
+	StampLand,
 	Chase
 };
 
-//JumpÈÄ 4Áö ¼±´Ù
+//Jumpí›„ 4ì§€ ì„ ë‹¤
 enum class JumpFollowUp
 {
 	Land,
 	Step,
+	AirDash,
 	Stamp,
 	HarpoonThread
+};
+
+
+//ëŒ€í™” ì• ë‹ˆë©”ì´ì…˜
+enum class HornetDialogueAnimation
+{
+	Point,
+	PointEnd,
+	Waiting
 };
 
 class Hornet
 {
 private:
-	//È£³İ ±¸¼ºÀ» À§ÇÑ Àç·á
+	Texture hornetTexture;
+	Sprite hornetSprite;
+	HornetAnimation hornetAnimation;
+	
+	//í˜¸ë„· êµ¬ì„±ì„ ìœ„í•œ ì¬ë£Œ
 	RectangleShape m_shape;
 	HornetState m_state;
 	HornetState nextpattern;
 
-	//È£³İÀÇ ·£´ı ÆĞÅÏÀ» À§ÇÑ ½Ã°è
+	//í˜¸ë„·ì˜ ëœë¤ íŒ¨í„´ì„ ìœ„í•œ ì‹œê³„
 	Clock m_patternClock;
 
-	//È£³İ ´ë½¬ÆĞÅÏÀ» À§ÇÑ Á¤ÀÇ
+	//í˜¸ë„· ëŒ€ì‰¬íŒ¨í„´ì„ ìœ„í•œ ì •ì˜
 	Clock m_dashTimer;
 	float m_speed;
 	float m_dashDuration;
 	Vector2f m_dashDirection;
 	Vector2f m_1phaseDash;
 
-	//È£³İÀÌ »ì¾Ò´ÂÁö Á×¾ú´ÂÁö
+	//í˜¸ë„·ì´ ì‚´ì•˜ëŠ”ì§€ ì£½ì—ˆëŠ”ì§€
 	bool isHornetDead = false;
 
-	//È£³İÀÇ Ã¼·Â
+	//í˜¸ë„·ì˜ ì²´ë ¥
 	int HornetHp = 225;
 
-	//È£³İÀÇ ¹°¸®¹ıÄ¢À» À§ÇÑ °Í
+	//í˜¸ë„·ì˜ ë¬¼ë¦¬ë²•ì¹™ì„ ìœ„í•œ ê²ƒ
 	GameInfo hornetPhysics;
 
-	//È£³İÀÇ Step PatternÀ» À§ÇÑ Á¤ÀÇ
+	//í˜¸ë„·ì˜ Step Patternì„ ìœ„í•œ ì •ì˜
 	Clock m_stepTimer;
 	float m_stepDuration = 0.5f;
 	float m_stepDirection;
 	
-	//È£³İÀÇ Jump PatternÀ» À§ÇÑ Á¤ÀÇ
+	//í˜¸ë„·ì˜ Jump Patternì„ ìœ„í•œ ì •ì˜
 	JumpFollowUp m_jumpfollowup;
 	float m_jumpDirection = 1.f;
 
-	//È£³İÀÇ ¹Ù´Ã ÅõÃ´ ÆĞÅÏÀ» À§ÇÑ Á¤ÀÇ
+	//í˜¸ë„·ì˜ ë°”ëŠ˜ íˆ¬ì²™ íŒ¨í„´ì„ ìœ„í•œ ì •ì˜
 	RectangleShape t_shape;
 	bool isNailThrowing = false;
 	Vector2f nailDirection;
 	float t_speed;
-	//È£³İ ¹Ù´Ã ¼ö°Å¸¦ À§ÇÑ ÆĞÅÏ
+
+	//í˜¸ë„· ë°”ëŠ˜ ìˆ˜ê±°ë¥¼ ìœ„í•œ íŒ¨í„´
 	Clock nailThrowClock;
 	Vector2f returnDirection;
-	//È£³İÀÌ ¿À¸¥ÂÊÀ» ¹Ù¶óº¸°í ÀÖ´Â°¡?
+
+	//í˜¸ë„·ì´ ì˜¤ë¥¸ìª½ì„ ë°”ë¼ë³´ê³  ìˆëŠ”ê°€?(ìš°ì„  ë””í´íŠ¸ê°€ ì˜¤ë¥¸ìª½)
 	bool HornetLooksRight = true;
 
-	//Harpoon Thread ÆĞÅÏÀ» À§ÇÑ°Í
+	//Harpoon Thread íŒ¨í„´ì„ ìœ„í•œê²ƒ
 	CircleShape threadHitBox;
-	float threadRadius = 100.0f;
+	float threadRadius = 110.0f;
 	Clock threadTimer;
 	float threadDuration = 1.0f;
 	bool isThreadHapoon = false;
 
-	//ÇöÀç ÆäÀÌÁî¸¦ ÀúÀåÇÒ º¯¼ö
+	//í˜„ì¬ í˜ì´ì¦ˆë¥¼ ì €ì¥í•  ë³€ìˆ˜
 	Hornetphase m_phase;
 
-	//stamp ÆĞÅÏÀ» À§ÇÑ ÇÔ¼ö
+	//stamp íŒ¨í„´ì„ ìœ„í•œ í•¨ìˆ˜
 	StampPatterns stampPatterns = StampPatterns::StampRise;
 	Clock stampRiseTimer;
 	float stampRiseDuration = 0.25f;
 	Clock stampWaitTimer;
 	float stampWaitDuration = 0.3f;
 
-	//°ø°İÀü ÀüÁ¶¸¦ À§ÇÑ ÇÔ¼ö
+	//ê³µê²©ì „ ì „ì¡°ë¥¼ ìœ„í•œ í•¨ìˆ˜
 	Clock beforePatternTimer;
 	float BeforePatternDuration = 0.3f;
 	float m_currentWarningDuration = 0.2f;
 
-	//°ø°İÈÄ patternÀ» ¼±ÅÃÇÏ±â À§ÇÑ ÇÔ¼ö
+	//ê³µê²©í›„ patternì„ ì„ íƒí•˜ê¸° ìœ„í•œ í•¨ìˆ˜
 	void StartBeforePattern();
 
-	//JumpPatternÀ» À§ÇÑ ÇÔ¼ö
+	//JumpPatternì„ ìœ„í•œ í•¨ìˆ˜
 	Clock m_jumpTimer;
 	float m_airHarpoonDelay = 0.15f;
 	bool m_isAirHarpoon = false;
 
-	//È£³İÀÌ Å»Ãâ ÇÏ´ÂÁö ÇÏÁö ¾Ê´ÂÁö
+	//í˜¸ë„·ì´ íƒˆì¶œ í•˜ëŠ”ì§€ í•˜ì§€ ì•ŠëŠ”ì§€
 	bool m_isEscaping = false;
 	Vector2f m_escapeTarget;
 	Vector2f m_escapeDirection;
 
-	//HornetÀÇ ÅØ½ºÃ³¸¦ À§ÇÑ°Í
-	Texture hornetTexture;
-	Sprite hornetSprite;
+	//í˜„ì¬ í˜¸ë„·ì´ ì§€ìƒì¸ì§€ ì•„ë‹Œì§€
+	bool wasInAir = false;
+	bool isLanding = false;
 
-	//HornetÀÇ ´ë½¬¸¦ ³ªÅ¸³»´Â Texture
-	Texture hornetDashTexture;
-	Sprite hornetDashSprite;
+	//í˜¸ë„·ì˜ ëŒ€ì‰¬ê°€ ê³µì¤‘ì¸ì§€ ì•„ë‹Œì§€
+	bool m_isAirDash = false;
 
-	//HornetÀÇ ThrowNailÀ» ³ªÅ¸³»´Â Texture
-	Texture hornetThrowTexture;
-	Sprite hornetThrowSprite;
+	//í˜¸ë„· íŒ¨í„´ ê·¸ë¡œê¸°
+	int staggerHitCount = 0;
+	int hitsUntilStagger = 6;
 
-	//HornetÀÇ ReturnNailÀ» ³ªÅ¸³»´Â Texture
-	Texture hornetReturnTexture;
-	Sprite hornetReturnSprite;
+	Clock staggerClock;
+	float staggerDuration = 2.f;
 
-	//HornetÀÇ HapoonThread¸¦ ³ªÅ¸³»´Â Texture
-	Texture hornetHapoonTexture;
-	Sprite hornetHapoonSprite;
+	//í˜¸ë„· íŒ¨í„´ ì´í™íŠ¸ë¥¼ ìœ„í•œ í•¨ìˆ˜
+	Texture dashEffectTexture;
+	Sprite dashEffectSprite;
 
-	//HornetÀÇ Stamp¸¦ ³ªÅ¸³»´Â Texture
-	Texture hornetStampTexture;
-	Sprite hornetStampSprite;
+	//í˜¸ë„· íŒ¨í„´ ì¤‘ Needle Thorwë¥¼ ìœ„í•œ í•¨ìˆ˜
+	Texture needleTexture;
+	Sprite needleSprite;
 
-	//HornetÀÇ Jump¸¦ ³ªÅ¸³»´Â Texture
-	Texture hornetJumpTexture;
-	Sprite hornetJumpSprite;
+	//í˜¸ë„· íŒ¨í„´ ì¤‘ Needle Threadë¥¼ ìœ„í•œ í•¨ìˆ˜
+	Texture needleThreadTexture;
+	Sprite needleThreadSprite;
 
-	//ÀÌÆåÆ®¸¦ ³ªÅ¸³»±â À§ÇÑ Texture
-	Texture HapoonEffectTexture;
-	Sprite HapoonEffectSprite;
+	//í˜¸ë„· íŒ¨í„´ ì¤‘ Throw Effectë¥¼ ìœ„í•œ í•¨ìˆ˜
+	Texture throwEffectTexture;
+	Sprite throwEffectSprite;
 
-	//WeaponÀ» ³ªÅ¸³»±â À§ÇÑ texture
-	Texture hornetWeaponTexture;
-	Sprite hornetWeaponSprite;
+	// í˜¸ë„· íŒ¨í„´ ì¤‘ Sphere Ballì„ ìœ„í•œ í•¨ìˆ˜
+	Texture sphereBallTexture;
+	Sprite sphereBallSprite;
+
+	//Throw Effectê°€ ì¬ìƒë˜ëŠ”ì§€ íŒë‹¨í•˜ëŠ” í•¨ìˆ˜
+	bool isThrowEffectPlaying = false;
+
+	//íŒ¨ë°° ì—°ì¶œ
+	Clock woundedClock;
+	float woundedDuration = 1.0f;
+
+	Clock escapeAnticClock;
+	float escapeAnticDuration = 0.3f;
+
+	Vector2f escapeAnchor;
+
+	Vector2f escapeDirection;
+	float escapeSpeed = 700.f;
+
+	bool escapeFinished = false;
+	
+	HornetDialogueAnimation dialogueAnimation = HornetDialogueAnimation::Waiting;
+
+	bool hitEffectRequested = false;
+	sf::Vector2f hitEffectPosition;
+
+	//==================== Updateë¥¼ ë‚˜ëˆˆ í•¨ìˆ˜ë“¤ ====================//
+	// íŒ¨í„´ ì„ íƒ
+	HornetState ChooseNextPattern() const;
+	JumpFollowUp ChooseJumpFollowUp() const;
+
+	// ìƒíƒœ ë¨¸ì‹ : ìƒíƒœë³„ ì—…ë°ì´íŠ¸
+	void UpdateState(float deltaTime, const Vector2f& playerPos);
+	void UpdateBeforePattern(const Vector2f& playerPos);
+	void UpdateStep(float deltaTime);
+	void UpdateJump(const Vector2f& playerPos);
+	void UpdateHarpoonAirAntic();
+	void UpdateDash(float deltaTime);
+	void UpdateThrowNail(float deltaTime, const Vector2f& playerPos);
+	void UpdateStun();
+	void UpdateReturnNail(float deltaTime);
+	void UpdateHarpoonThread(float deltaTime);
+	void UpdateHarpoonRecover();
+	void UpdateStamp(float deltaTime, const Vector2f& playerPos);
+	void UpdateWounded();
+	void UpdateEscapeAntic();
+	void UpdateEscape(float deltaTime);
+
+	// íŒ¨í„´ ì‹œì‘
+	void BeginPattern(HornetState pattern, const Vector2f& playerPos);
+	void BeginDash(const Vector2f& playerPos);
+	void BeginHarpoonThread();
+	void BeginStamp();
+	void BeginStep(const Vector2f& playerPos);
+	void BeginJump(const Vector2f& playerPos);
+	void BeginBackstep(const Vector2f& playerPos);
+	void StartHarpoonThread();
+	void FreezeAndAimStamp(const Vector2f& playerPos);
+
+	// ì´ë™ / ë¬¼ë¦¬ / íˆíŠ¸ë°•ìŠ¤
+	void ResetBodyHitbox();
+	void CancelAttacks();
+	void AttachNailToHand();
+	bool ApplyPhysics(float deltaTime);
+	void ClampToArena();
+
+	// ìƒíƒœ í™•ì¸
+	bool IsDashing() const;
+	bool UsesAirDashEffect() const;
+	bool IsDiveRotating() const;
+	bool ShouldPausePhysics() const;
+	float FacingScaleX() const;
+
+	// ì´í™íŠ¸ / ìŠ¤í”„ë¼ì´íŠ¸
+	void PlaceThreadBetween(const Vector2f& from, const Vector2f& to);
+	void ApplyDiveRotation(Sprite& sprite) const;
+	void UpdateEscapeThread(float deltaTime);
+	void UpdateNeedleEffects(float deltaTime);
+	void UpdateThrowEffect(float deltaTime);
+	void UpdateSphereBall();
+	void UpdateDashEffectTransform();
+	void UpdateNeedleThreadSprite(float deltaTime);
+	HornetAnimationState ChooseAnimationState() const;
+	void UpdateSpriteTransform();
 
 public:
 
 	Hornet(float startX, float startY);
 
-	//HornetÀÇ ÆÇÁ¤À» ³ªÅ¸³»´Â ÇÔ¼ö
+	//Hornetì˜ íŒì •ì„ ë‚˜íƒ€ë‚´ëŠ” í•¨ìˆ˜
 	void Update(float deltaTime, const Vector2f& playerPos, bool IsInAir);
 	void Render(RenderWindow& window);
-	//È£³İÀÇ ÆäÀÌÁî¸¦ ³ª´©´Â ÇÔ¼ö
-	void HornetTakeDamage();
+	//í˜¸ë„·ì˜ í˜ì´ì¦ˆë¥¼ ë‚˜ëˆ„ëŠ” í•¨ìˆ˜
+	void HornetTakeDamage(const sf::Vector2f& hitPosition);
 	bool isHornetAlive();
 	bool HornetThrowsNail() const;
 	FloatRect NailDamageRange() const;
 	bool HornetHapoonThreads();
 	FloatRect ThreadsDamageRange() const;
 
-	//Ãæµ¹ ÆÇÁ¤ÀÌ³ª À§Ä¡¸¦ °¡Á®¿À±â À§ÇÑ ÇÔ¼ö
+	//ì¶©ëŒ íŒì •ì´ë‚˜ ìœ„ì¹˜ë¥¼ ê°€ì ¸ì˜¤ê¸° ìœ„í•œ í•¨ìˆ˜
 	FloatRect GetGlobalBounds() const { return m_shape.getGlobalBounds(); }
 	Vector2f GetPosition() const { return m_shape.getPosition(); }
 
-	//¸®¼Â µÇ´Â ÇÔ¼ö
+	//ë¦¬ì…‹ ë˜ëŠ” í•¨ìˆ˜
 	void HornetReset(float startX, float startY);
+
+	//ì™¸ë¶€ì—ì„œ ë„ì£¼ë¥¼ í™•ì¸í•  ìˆ˜ ìˆëŠ” í•¨ìˆ˜
+	bool IsEscapeFinished() const;
+
+	//í˜¸ë„·ì˜ ëœë¤ Yell í•¨ìˆ˜
+	void RandomPatternYell();
+
+	void StartDialogueAnimation();
+	void UpdateDialogueAnimation(float deltaTime);
+
+	bool ConsumeHitEffect(sf::Vector2f& outPosition);
 };
 

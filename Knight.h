@@ -1,7 +1,8 @@
-#pragma once
+ï»¿#pragma once
 #include <SFML/Graphics.hpp>
 #include "GameInfo.h"
 #include "Hornet.h"
+#include "KnightAnimation.h"
 
 using namespace sf;
 
@@ -11,34 +12,43 @@ private:
 	RectangleShape k_shape;
 	float k_speed;
 	GameInfo playerPhysics;
-	
-	//°ø°İÀ» À§ÇÑ Á¤ÀÇ
+
+	//ê³µê²©ì„ ìœ„í•œ ì •ì˜
 	Clock attackClock;
 	bool isAttacking = false;
-	float attackDuration = 0.15f;
+	float attackDuration = 0.3f;
 	float attackCooldown = 0.5f;
 	sf::Clock cooldownClock;
 	bool canAttack = true;
-	
-	//±âº»ÀûÀ¸·Î ¿À¸¥ÂÊÀ» ¹Ù¶óº»´Ù(¾Æ¹« ¹æÇâÅ° ÀÔ·ÂÀÌ ¾øÀ» ¶§ °ø°İÀ» À§ÇÔ)
+
+	//ê³µê²©ì´ ìœ„/ì•„ë˜/ì˜†ì„ ì •ì˜í•˜ëŠ” í•¨ìˆ˜
+	enum class KnightAttackDirection
+	{
+		Side,
+		Up,
+		Down
+	};
+
+	//ê¸°ë³¸ì ìœ¼ë¡œ ì˜¤ë¥¸ìª½ì„ ë°”ë¼ë³¸ë‹¤(ì•„ë¬´ ë°©í–¥í‚¤ ì…ë ¥ì´ ì—†ì„ ë•Œ ê³µê²©ì„ ìœ„í•¨)
 	bool lookatright = true;
 
-	//±â»çÀÇ Ã¼·Â
-	int knighthp = 6;
+	//ê¸°ì‚¬ì˜ ì²´ë ¥
+	int knighthp = 5;
+	int maxknighthp = 5;
 
-	//±â»ç°¡ ¹«ÀûÀÎÁö ¾Æ´ÑÁö
+	//ê¸°ì‚¬ê°€ ë¬´ì ì¸ì§€ ì•„ë‹Œì§€
 	bool invincibility = false;
 	Clock invincibilityclock;
 	float invincibilityduration;
 
-	//È÷Æ®¹Ú½º »ı¼º
+	//íˆíŠ¸ë°•ìŠ¤ ìƒì„±
 	RectangleShape attackHitbox;
 
-	//KnightÀÇ ÅØ½ºÃÄ¸¦ À§ÇÑ °Í
+	//Knightì˜ í…ìŠ¤ì³ë¥¼ ìœ„í•œ ê²ƒ
 	Texture knightTexture;
 	Sprite knightSprite;
 
-	//KnightÀÇ °ø°İ ÅØ½ºÃÄ
+	//Knightì˜ ê³µê²© í…ìŠ¤ì³
 	Texture knightAttackTexture;
 	Sprite knightAttackSprite;
 
@@ -46,51 +56,109 @@ private:
 	Texture AttackEffectTexture;
 	Sprite AttackEffectSprite;
 
-	//¿µÈ¥ ½Ã½ºÅÛ
+	//ì˜í˜¼ ì‹œìŠ¤í…œ
 	float soul = 0;
 	float maxSoul = 99;
 	int soulGain = 11;
 
-	//ÁıÁß½Ã°£
+	//ì§‘ì¤‘ì‹œê°„
 	Clock focusClock;
-	float focusDuration = 1.5f;
+	float focusDuration = 1.0f;
 
-	//È¸º¹ÇÏ´Âµ¥ ÇÊ¿äÇÑ °Í
+	//íšŒë³µí•˜ëŠ”ë° í•„ìš”í•œ ê²ƒ
 	bool isFocusing = false;
 	int focusCost = 33;
 
-	//ÁıÁß ¶§ ÇÇ°İ ´çÇÏ¸é ¾ÈµÇ¹Ç·Î
+	//ì§‘ì¤‘ ë•Œ í”¼ê²© ë‹¹í•˜ë©´ ì•ˆë˜ë¯€ë¡œ
 	bool canStartFocus = true;
 
-	//Á¡ÇÁÅ°¸¦ Âª°Ô ´­·¶´ÂÁö
+	//ì í”„í‚¤ë¥¼ ì§§ê²Œ ëˆŒë €ëŠ”ì§€
 	bool wasJumpKeyDown = false;
 
-	//°ø°İÇÒ¶§ °ø°İÀÇ À§Ä¡ °è»ê
-	bool attackLookRight;
+	//ê³µê²©í• ë•Œ ê³µê²©ì˜ ìœ„ì¹˜ ê³„ì‚°
+	bool attackLookRight = true;
 	Vector2f attackEffectPosition;
+
+	//ì• ë‹ˆë©”ì´ì…˜ì„ ìœ„í•œ í•¨ìˆ˜
+	KnightAnimation knightAnimation;
+
+	// íšŒë³µ ì´í™íŠ¸ ì „ìš© í…ìŠ¤ì²˜ì™€ ìŠ¤í”„ë¼ì´íŠ¸
+	Texture healEffectTexture;
+	Sprite healEffectSprite;
+
+	// íšŒë³µ ì´í™íŠ¸ ì „ìš© ì• ë‹ˆë©”ì´ì…˜
+	KnightAnimation healEffectAnimation;
+
+	//Knightì˜ ì°©ì§€ ìƒíƒœ
+	bool wasInAir = false;
+	bool isLanding = false;
+
+	//í”¼ê²© ìƒíƒœë¥¼ ë°›ì•˜ì„ ë•Œ ë„‰ë°±
+	bool isHurt = false;
+
+	Clock hurtClock;
+	float hurtDuration = 0.25f;
+
+	float knockbackDirection = 0.f;
+	float knockbackSpeed = 350.f;
+
+	//ê³µê²©ì„ ì‹œì‘í•  ë•Œë§Œ ë°©í–¥ì„ ì •í•˜ê¸° ìœ„í•œ ê²ƒ
+	KnightAttackDirection attackDirection = KnightAttackDirection::Side;
+
+	bool hasHitThisAttack = false;
+
+	bool isRespawning = false;
+
+	void UpdateAttackHitbox();
+
+	//Knightì˜ ì´ë™ì„ ì œí•œí•˜ëŠ” í•¨ìˆ˜
+	float moveleftlimit = 180.f;
+	float moverightlimit = 1130.f;
+
+	bool hitEffectRequested = false;
+	sf::Vector2f hitEffectPosition;
 
 public:
 	Knight(float startX, float startY);
-	
-	void Update(float deltaTime, Hornet& hornet);
-	void Render(RenderWindow& window);
-	void knighTakeDamage();
 
-	//knight°¡ »ì¾Ò´ÂÁö Á×¾ú´ÂÁö È®ÀÎ ÇÏ´Â ÇÔ¼ö
+	void Update(float deltaTime, Hornet& hornet, bool isInBattle);
+	void Render(RenderWindow& window);
+	void knighTakeDamage(const Vector2f& damageSource, const sf::Vector2f& attackerPosition);
+
+	//knightê°€ ì‚´ì•˜ëŠ”ì§€ ì£½ì—ˆëŠ”ì§€ í™•ì¸ í•˜ëŠ” í•¨ìˆ˜
 	bool isKnightAlive() const;
 
-	//Àç½ÃÀÛ ÇßÀ» ¶§ ÇÔ¼ö
+	//ì¬ì‹œì‘ í–ˆì„ ë•Œ í•¨ìˆ˜
 	void Reset(float startX, float startY);
+	void StartRespawnAnimation();
 
-	//KnightÀÇ private¿¡ ÀúÀåµÈ ¼Ò¿ï°ú hp¸¦ ¿ÜºÎ¿¡ ¾Ë·ÁÁÙ ÇÔ¼ö
+	//Knightì˜ privateì— ì €ì¥ëœ ì†Œìš¸ê³¼ hpë¥¼ ì™¸ë¶€ì— ì•Œë ¤ì¤„ í•¨ìˆ˜
 	float knightsoul();
 	float knightMaxSoul();
 	int knighthealth();
 
-	//Knight°¡ °øÁß¿¡ ÀÖ´ÂÁö ¾ø´Â Áö ¹İÈ¯ÇØ ÁÖ´Â ÇÔ¼ö
+	//Knightê°€ ê³µì¤‘ì— ìˆëŠ”ì§€ ì—†ëŠ” ì§€ ë°˜í™˜í•´ ì£¼ëŠ” í•¨ìˆ˜
 	bool IsInAir() const;
+
+	//Death ì™„ë£Œ ì—¬ë¶€ ì™¸ë¶€ì— ì œê³µ
+	bool IsDeathAnimationFinished() const;
 
 	FloatRect GetGlobalBounds() const { return k_shape.getGlobalBounds(); }
 	Vector2f GetPosition() const { return k_shape.getPosition(); }
-};
 
+	void SetMoveRange(float left, float right);
+
+	void setMaxSoul(float knightmaxsoul);
+
+	//ê³µê²©ê³¼ ê³µê²© ì¤‘ì„ì„ ì½ëŠ” í•¨ìˆ˜
+	bool IsAttacking() const;
+
+	FloatRect GetAttackGlobalBounds() const;
+
+	void RestoreSoulToMax();
+
+	bool ConsumeHitEffect(sf::Vector2f& outPosition);
+
+	void SetPosition(const sf::Vector2f& position);
+
+};

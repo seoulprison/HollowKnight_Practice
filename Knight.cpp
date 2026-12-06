@@ -1,68 +1,205 @@
-#include "Knight.h"
+ï»¿#include "Knight.h"
 #include <SFML/Graphics.hpp>
 #include "GameInfo.h"
 #include "Hornet.h"
 #include <iostream>
+#include "SoundManager.h"
+#include <cstdlib>
+#include <ctime>
 
 using namespace sf;
 using namespace std;
 
+
+
 Knight::Knight(float startX, float startY)
 	:k_speed(200.f), invincibilityduration(2.0f), knightSprite(knightTexture), knightAttackSprite(knightAttackTexture)
-	, AttackEffectSprite(AttackEffectTexture)
+	, AttackEffectSprite(AttackEffectTexture), healEffectSprite(healEffectTexture)
 {
-	//knightÀÇ Å©±â ¼³Á¤
-	k_shape.setSize(Vector2f(40.f, 80.f));
+	//knightì˜ í¬ê¸° ì„¤ì •
+	k_shape.setSize(Vector2f(40.f, 55.f));
 	k_shape.setOrigin(Vector2f(0.f, 40.f));
 	k_shape.setFillColor(Color::Blue);
 	k_shape.setOutlineColor(Color::Blue);
 	k_shape.setPosition(sf::Vector2f(startX, startY));
 
-	//È÷Æ®¹Ú½º ¼³Á¤
+	//íˆíŠ¸ë°•ìŠ¤ ì„¤ì •
 	attackHitbox.setSize(Vector2f(80.f, 60.f));
 	attackHitbox.setOrigin(Vector2f(40.f, 30.f));
 	attackHitbox.setFillColor(Color::Yellow);
 
-	//Á¡ÇÁ¸¦ ÇÏ±âÀ§ÇØ ÇÃ·¹ÀÌ¾î¿¡°Ô ¹°¸® ¹ıÄ¢À» Àû¿ë
+	//ì í”„ë¥¼ í•˜ê¸°ìœ„í•´ í”Œë ˆì´ì–´ì—ê²Œ ë¬¼ë¦¬ ë²•ì¹™ì„ ì ìš©
 	playerPhysics.SetPhysicsSimulate(true);
 
-	//Knight Texture¿Í Sprite¸¦ ºÒ·¯¿Â´Ù
-	if (!knightTexture.loadFromFile("Assets/Prototype/Knight_Idle.png"))
+	//Knight Idle Animation
+	if (knightAnimation.LoadIdle(
+		"Assets/HollowKnihgtanimation/Knight_Sprite/Knight_Idle",
+		9))
 	{
-		cout << "Knight ½ºÇÁ¶óÀÌÆ®¸¦ ºÒ·¯¿ÀÁö ¸øÇß½À´Ï´Ù." << endl;
+		knightAnimation.Reset(knightSprite);
+		knightSprite.setOrigin(Vector2f(177.5f, 181.f));
+		knightSprite.setScale(Vector2f(-0.65f, 0.65f));
 	}
-	knightSprite.setTexture(knightTexture, true);
-
-	knightSprite.setOrigin(Vector2f(80.f, 150.f));
-
-	knightSprite.setPosition(Vector2f(startX + 25.f, startY + 50.f));
-
-	//Knight Texture¿Í Sprite¸¦ ºÒ·¯¿Â´Ù
-	if (!knightAttackTexture.loadFromFile("Assets/Prototype/Knight_attack.png"))
+	else
 	{
-		cout << "Knight ½ºÇÁ¶óÀÌÆ®¸¦ ºÒ·¯¿ÀÁö ¸øÇß½À´Ï´Ù." << endl;
+		cout << "Knight Idle ì• ë‹ˆë©”ì´ì…˜ ë¡œë“œ ì‹¤íŒ¨" << endl;
 	}
-	knightAttackSprite.setTexture(knightAttackTexture, true);
 
-	knightAttackSprite.setOrigin(Vector2f(80.5f, 150.f));
-
-	knightAttackSprite.setPosition(Vector2f(startX + 25.f, startY + 50.f));
-
-	//Knihgt Attack Effect Texture & Sprite
-	if (!AttackEffectTexture.loadFromFile("Assets/Prototype/Attack_Effect.PNG"))
+	//ë›°ëŠ” ì• ë‹ˆë©”ì´ì…˜
+	if (!knightAnimation.LoadRun(
+		"Assets/HollowKnihgtanimation/Knight_Sprite/Knight_Run",
+		13))
 	{
-		cout << "Attack_Effect ½ºÇÁ¶óÀÌÆ®¸¦ ºÒ·¯¿ÀÁö ¸øÇß½À´Ï´Ù." << endl;
+		cout << "Knight Run ì• ë‹ˆë©”ì´ì…˜ ë¡œë“œ ì‹¤íŒ¨" << endl;
 	}
-	AttackEffectSprite.setTexture(AttackEffectTexture, true);
-	AttackEffectSprite.setOrigin(Vector2f(80.f, 70.f));
-	AttackEffectSprite.setPosition(Vector2f(startX + 25.f, startY + 50.f));
+
+	//ì í”„ ì• ë‹ˆë©”ì´ì…˜
+	knightAnimation.LoadAirborne(
+		"Assets/HollowKnihgtanimation/Knight_Sprite/Knight_Airbone",
+		12);
+
+	//ë–¨ì–´ì§€ëŠ” ì• ë‹ˆë©”ì´ì…˜
+	knightAnimation.LoadFall(
+		"Assets/HollowKnihgtanimation/Knight_Sprite/Knight_Fall",
+		6);
+
+	//ì°©ì§€ ì• ë‹ˆë©”ì´ì…˜
+	knightAnimation.LoadLand(
+		"Assets/HollowKnihgtanimation/Knight_Sprite/Knight_land",
+		3);
+
 	
+	//ê³µê²© ì• ë‹ˆë©”ì´ì…˜
+	if (!knightAnimation.LoadAttack(
+		"Assets/HollowKnihgtanimation/Knight_Sprite/Knight_Slash",
+		15))
+	{
+		cout << "Knight Slash ì• ë‹ˆë©”ì´ì…˜ ë¡œë“œ ì‹¤íŒ¨" << endl;
+	}
+
+	//ê³µê²© íš¨ê³¼ ì• ë‹ˆë©”ì´ì…˜
+	if (!knightAnimation.LoadAttackEffect(
+		"Assets/HollowKnihgtanimation/Knight_Sprite/Knight_Slash_effect",
+		6))
+	{
+		cout << "Knight Slash Effect ë¡œë“œ ì‹¤íŒ¨" << endl;
+	}
+
+	// í”¼ê²© ì—ë‹ˆë©”ì´ì…˜
+	if (!knightAnimation.LoadRecoil(
+		"Assets/HollowKnihgtanimation/Knight_Sprite/Knight_Recoil",
+		8))
+	{
+		cout << "Knight Recoil ë¡œë“œ ì‹¤íŒ¨" << endl;
+	}
+	
+	//íšŒë³µ ì§‘ì¤‘ ì• ë‹ˆë©”ì´ì…˜ ìƒì„±ì
+	if (!knightAnimation.LoadFocus(
+		"Assets/HollowKnihgtanimation/Knight_Sprite/Knight_Focus_On",
+		7))
+	{
+		cout << "Knight Focus ë¡œë“œ ì‹¤íŒ¨" << endl;
+	}
+
+	//Knight ì‚¬ë§ ì• ë‹ˆë©”ì´ì…˜
+	if (!knightAnimation.LoadDeath(
+		"Assets/HollowKnihgtanimation/Knight_Sprite/KnightDeath",
+		18))
+	{
+		cout << "Knight Death ë¡œë“œ ì‹¤íŒ¨" << endl;
+	}
+
+	//ìƒë‹¨ ê³µê²© ì• ë‹ˆë©”ì´ì…˜
+	knightAnimation.LoadUpAttack(
+		"Assets/HollowKnihgtanimation/Knight_Sprite/Knight_Up_Slash",
+		15);
+
+	//ìƒë‹¨ ê³µê²© íš¨ê³¼ ì• ë‹ˆë©”ì´ì…˜
+	knightAnimation.LoadUpAttackEffect(
+		"Assets/HollowKnihgtanimation/Knight_Sprite/Knight_Up_slash_effect",
+		6);
+
+	//í•˜ë‹¨ ê³µê²© ì• ë‹ˆë©”ì´ì…˜
+	knightAnimation.LoadDownAttack(
+		"Assets/HollowKnihgtanimation/Knight_Sprite/Knight_Down_Slash",
+		15);
+
+	//í•˜ë‹¨ ê³µê²© íš¨ê³¼ ì• ë‹ˆë©”ì´ì…˜
+	knightAnimation.LoadDownAttackEffect(
+		"Assets/HollowKnihgtanimation/Knight_Sprite/Knight_Down_Slash_Effect",
+		6);
+
+	if (!knightAnimation.LoadRespawn(
+		"Assets/HollowKnihgtanimation/Knight_Sprite/Knight_Respawn_and_sit",
+		14))
+	{
+		cout << "Knight Respawn load failed" << endl;
+	}
+
+	if (!healEffectAnimation.LoadFocusHeal(
+		"Assets/HollowKnihgtanimation/Knight_Sprite/FocusingHeal",
+		9))
+	{
+		cout << "í ì´í™íŠ¸ ë¡œë“œ ì‹¤íŒ¨" << endl;
+	}
+
+	healEffectSprite.setOrigin(Vector2f(215.5f, 143.5f));
+	healEffectSprite.setScale(Vector2f(0.5f, 0.5f));
+
+	//==========Sound==============
+
+	//í”¼ê²©ìŒ
+	if (!GetSoundManager().Load())
+	{
+		cout << "Knihgt í”¼ê²©ìŒ ë¡œë“œ ì‹¤íŒ¨" << endl;
+	}
 }
 
-void Knight::Update(float deltaTime, Hornet& hornet)
+void Knight::Update(float deltaTime, Hornet& hornet, bool isInBattle)
 {
+	//Knightê°€ ì£½ì€ ë’¤ì—ë„ DeathUpdate
+	if (knighthp <= 0)
+	{
+		knightAnimation.Update(
+			deltaTime,
+			knightSprite);
+
+		Vector2f knightPos = k_shape.getPosition();
+
+		Vector2f spritePosition(
+			knightPos.x + 20.f,
+			knightPos.y + 40.f);
+
+		knightSprite.setPosition(spritePosition);
+
+		return;
+	}
+
+	if (isRespawning)
+	{
+		knightAnimation.Update(deltaTime, knightSprite);
+
+		Vector2f knightPos = k_shape.getPosition();
+		knightSprite.setPosition(
+			Vector2f(knightPos.x + 20.f, knightPos.y + 0.f));
+
+		if (knightAnimation.IsFinished())
+		{
+			isRespawning = false;
+			knightAnimation.SetState(
+				KnightAnimationState::Idle,
+				knightSprite);
+		}
+
+		return;
+	}
+
 	if (knighthp > 0)
 	{
+		knightSprite.setOrigin(
+			Vector2f(177.5f, 181.f));
+
+		
 		if (invincibility == true && invincibilityclock.getElapsedTime().asSeconds() >= invincibilityduration)
 		{
 			invincibility = false;
@@ -74,53 +211,85 @@ void Knight::Update(float deltaTime, Hornet& hornet)
 			}
 		}
 
+		if (isInBattle)
+		{
+			if (knighthp > 0 && invincibility == false)
+			{
+				//Hornetê³¼ ì¶©ëŒí–ˆì„ ë•Œ ë°ë¯¸ì§€ë¥¼ ë°›ìŒ
+				if (k_shape.getGlobalBounds().findIntersection(hornet.GetGlobalBounds()))
+				{
+					if (hornet.isHornetAlive() == true)
+						knighTakeDamage(hornet.GetPosition(), hornet.GetPosition());
+				}
 
-		if (knighthp > 0 && invincibility == false)
-		{
-			//Hornet°ú Ãæµ¹ÇßÀ» ¶§ µ¥¹ÌÁö¸¦ ¹ŞÀ½
-			if (k_shape.getGlobalBounds().findIntersection(hornet.GetGlobalBounds()))
-			{
-				if (hornet.isHornetAlive() == true)
-					knighTakeDamage();
+				//í˜¸ë„·ì˜ ë°”ëŠ˜ì— ë§ì•˜ì„ë•Œ í”¼í•´	
+				if (hornet.HornetThrowsNail() == true && hornet.isHornetAlive() == true)
+				{
+					if (k_shape.getGlobalBounds().findIntersection(hornet.NailDamageRange()))
+					{
+						knighTakeDamage(hornet.GetPosition(), hornet.GetPosition());
+					}
+				}
+				//í•˜í‘¼ìŠ¤ë ˆë“œë¥¼ ë§ì•˜ì„ ë•Œ í”¼í•´
+				if (hornet.HornetHapoonThreads() == true && hornet.isHornetAlive() == true)
+				{
+					if (k_shape.getGlobalBounds().findIntersection(hornet.ThreadsDamageRange()))
+					{
+						knighTakeDamage(hornet.GetPosition(), hornet.GetPosition());
+					}
+				}
 			}
 		}
-		//È£³İÀÇ ¹Ù´Ã¿¡ ¸Â¾ÒÀ»¶§ ÇÇÇØ	
-		if (hornet.HornetThrowsNail() == true && hornet.isHornetAlive() == true)
+		if (knighthp <= 0)
 		{
-			if (k_shape.getGlobalBounds().findIntersection(hornet.NailDamageRange()))
-			{
-				knighTakeDamage();
-			}
+			return;
 		}
-		//ÇÏÇ¬½º·¹µå¸¦ ¸Â¾ÒÀ» ¶§ ÇÇÇØ
-		if (hornet.HornetHapoonThreads() == true && hornet.isHornetAlive() == true)
+
+		//í”¼ê²© íŒì •ì„ ë°›ì•˜ì„ ë•Œ ë„‰ë°±
+		if (isHurt)
 		{
-			if (k_shape.getGlobalBounds().findIntersection(hornet.ThreadsDamageRange()))
+			if (hurtClock.getElapsedTime().asSeconds()
+				>= hurtDuration)
 			{
-				knighTakeDamage();
+				isHurt = false;
+				knockbackDirection = 0.f;
+				playerPhysics.StopHorizontalMovement();
 			}
 		}
 
-		// ÁıÁß ÇÏ¿© Hp¸¦ È¸º¹ ÇÏ´Â ·ÎÁ÷
+		// ì§‘ì¤‘ í•˜ì—¬ Hpë¥¼ íšŒë³µ í•˜ëŠ” ë¡œì§
 		bool isFocusKeyDown = Keyboard::isKeyPressed(Keyboard::Key::C);
 
 		bool hasEnoughSoul = soul >= focusCost;
-		bool needsHeal = knighthp < 5;
+		bool needsHeal = knighthp < maxknighthp;
 
-		//CÅ°¸¦ ´­·¯¼­ È¸º¹ ½ÃÀÛ
+		//Cí‚¤ë¥¼ ëˆŒëŸ¬ì„œ íšŒë³µ ì‹œì‘
 		if (!Keyboard::isKeyPressed(Keyboard::Key::C))
 		{
 			canStartFocus = true;
 		}
 
-		//È¸º¹À» ÇÒ ¼ö ÀÖ´Â Á¶°Ç
-		if (isFocusKeyDown && hasEnoughSoul && needsHeal == true)
+		//íšŒë³µì„ í•  ìˆ˜ ìˆëŠ” ì¡°ê±´ ê°•í™”
+		bool canFocus =
+			isFocusKeyDown &&
+			hasEnoughSoul &&
+			needsHeal &&
+			!isHurt &&
+			!isAttacking &&
+			playerPhysics.isGrounded();
+
+		//íšŒë³µì„ í•  ìˆ˜ ìˆëŠ” ì¡°ê±´
+		if (canFocus)
 		{
 			if (!isFocusing && canStartFocus)
 			{
 				isFocusing = true;
 				canStartFocus = false;
 				focusClock.restart();
+
+				healEffectAnimation.SetState(
+					KnightAnimationState::FocusEffect,
+					healEffectSprite);
 			}
 		}
 		else
@@ -130,13 +299,19 @@ void Knight::Update(float deltaTime, Hornet& hornet)
 		if (isFocusing && focusClock.getElapsedTime().asSeconds() >= focusDuration)
 		{
 			soul = soul - 33;
-			knighthp = knighthp + 1;
-			cout << "Ã¼·ÂÀ» È¸º¹ÇÏ¿© " << knighthp << "¸¸Å­ ÀÖ½À´Ï´Ù" << endl;
+			knighthp++;
+			GetSoundManager().PlayKnightFocus();
+
+			if (knighthp > maxknighthp)
+			{
+				knighthp = maxknighthp;
+			}
+			cout << "ì²´ë ¥ì„ íšŒë³µí•˜ì—¬ " << knighthp << "ë§Œí¼ ìˆìŠµë‹ˆë‹¤" << endl;
 			focusClock.restart();
 		}
 
-		//±âº»ÀûÀÎ Á¶ÀÛ ¹ı
-		if (isFocusing == false && isAttacking == false)
+		//ê¸°ë³¸ì ì¸ ì¡°ì‘ ë²•
+		if (!isFocusing &&!isAttacking &&!isHurt)
 		{
 			if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Left))
 			{
@@ -149,10 +324,11 @@ void Knight::Update(float deltaTime, Hornet& hornet)
 				k_shape.move(Vector2f(k_speed * deltaTime, 0.f));
 				lookatright = true;
 			}
-			// knightÀÇ Á¡ÇÁ´Â ¿©·¯ ¹°¸® ¹ıÄ¢ÀÌ Àû¿ëµÇ¾ß ÇÏ¹Ç·Î Class·Î »©µÒ
+			// knightì˜ ì í”„ëŠ” ì—¬ëŸ¬ ë¬¼ë¦¬ ë²•ì¹™ì´ ì ìš©ë˜ì•¼ í•˜ë¯€ë¡œ Classë¡œ ë¹¼ë‘ 
 			bool isJumpKeyDown = Keyboard::isKeyPressed(Keyboard::Key::Z);
 			if(isJumpKeyDown && !wasJumpKeyDown)
 			{
+				GetSoundManager().PlayKnightJump();
 				playerPhysics.Jump();
 			}
 			if (!isJumpKeyDown && wasJumpKeyDown)
@@ -161,145 +337,375 @@ void Knight::Update(float deltaTime, Hornet& hornet)
 			}
 			wasJumpKeyDown = isJumpKeyDown;
 
-			//ÇÃ·¹ÀÌ¾îÀÇ È­¸éÀÌ ÀüÈ¯µÇ´õ¶óµµ ±× ÂÊÀ» ¹Ù¶óº¸°Ô ÇÏ±â
-			Vector2f pos = k_shape.getPosition();
-
-			if (pos.x > 1240.f)
-			{
-				k_shape.setPosition(Vector2f(1240.f, pos.y));
-			}
-			if (pos.x < 0.f)
-			{
-				k_shape.setPosition(Vector2f(0.f, pos.y));
-			}
-
 			if (Keyboard::isKeyPressed(Keyboard::Key::X) && canAttack)
-			{
+			{							
+				bool upPressed =
+					Keyboard::isKeyPressed(Keyboard::Key::Up);
+
+				bool downPressed =
+					Keyboard::isKeyPressed(Keyboard::Key::Down);
+
+				if (upPressed)
+				{
+					attackDirection =
+						KnightAttackDirection::Up;
+
+					knightAnimation.SetState(
+						KnightAnimationState::UpAttack,
+						knightSprite);
+				}
+				else if (downPressed && IsInAir())
+				{
+					attackDirection =
+						KnightAttackDirection::Down;
+
+					knightAnimation.SetState(
+						KnightAnimationState::DownAttack,
+						knightSprite);
+				}
+				else
+				{
+					attackDirection =
+						KnightAttackDirection::Side;
+
+					knightAnimation.SetState(
+						KnightAnimationState::Attack,
+						knightSprite);
+				}
+
 				isAttacking = true;
+				srand(static_cast<unsigned int>(std::time(nullptr)));
+				int randomAttackSound = rand() % 5;
+
+				switch (randomAttackSound)
+				{
+				case 0:
+					GetSoundManager().PlayKnightAttack1();
+					break;
+
+				case 1:
+					GetSoundManager().PlayKnightAttack2();
+					break;
+
+				case 2:
+					GetSoundManager().PlayKnightAttack3();
+					break;
+
+				case 3:
+					GetSoundManager().PlayKnightAttack4();
+					break;
+
+				case 4:
+					GetSoundManager().PlayKnightAttack5();
+					break;
+				}
+				hasHitThisAttack = false;
+				attackLookRight = lookatright;
+
 				attackClock.restart();
 				cooldownClock.restart();
 				canAttack = false;
-				attackLookRight = lookatright;
-
-				//ÇÃ·¹ÀÌ¾îÀÇ À§Ä¡¸¦ »õ·Î ¾ò±â
-				Vector2f attackPos = k_shape.getPosition();
-				//È÷Æ®¹Ú½º¸¦ ÇÃ·¹ÀÌ¾î ¿À¸¥ÂÊ¿¡ µĞ´Ù.
-				if (lookatright)
-				{
-					attackHitbox.setPosition(Vector2f(attackPos.x + 80.f, attackPos.y));
-					attackEffectPosition = Vector2f(attackPos.x + 70.f, attackPos.y + 20.f);
-				}
-				//È÷Æ®¹Ú½º¸¦ ÇÃ·¹ÀÌ¾î ¿ŞÂÊ¿¡ µĞ´Ù.
-				else
-				{
-					attackHitbox.setPosition(Vector2f(attackPos.x - 40.f, attackPos.y));
-					attackEffectPosition = Vector2f(attackPos.x - 40.f, attackPos.y + 20.f);
-				}
-
-				if (attackHitbox.getGlobalBounds().findIntersection(hornet.GetGlobalBounds()))
-				{
-					hornet.HornetTakeDamage();
-
-					soul = soul + soulGain;
-
-					if (soul > maxSoul)
-					{
-						soul = maxSoul;
-					}
-					cout << "ÇöÀç ¼Ò¿ïÀº " << soul << "ÀÔ´Ï´Ù." << endl;
-				}
-				if (lookatright)
-				{
-					knightAttackSprite.setScale(Vector2f(-1.f, 1.f));
-				}
-				else
-				{
-					knightAttackSprite.setScale(Vector2f(1.f, 1.f));
-				}
-
+			
 			}
 		}
-		//°ø°İ Áö¼Ó½Ã°£ Ã¼Å©
+
+		//ê³µê²© ì§€ì†ì‹œê°„ ì²´í¬
 		if (isAttacking && attackClock.getElapsedTime().asSeconds() > attackDuration)
 		{
 			isAttacking = false;
 		}
 
-		//ÄğÅ¸ÀÓ Ã¼Å© (¸Å ÇÁ·¹ÀÓ¸¶´Ù °Ë»ç)
+		//ì¿¨íƒ€ì„ ì²´í¬ (ë§¤ í”„ë ˆì„ë§ˆë‹¤ ê²€ì‚¬)
 		if (!canAttack && cooldownClock.getElapsedTime().asSeconds() > attackCooldown)
 		{
 			canAttack = true;
 		}
 
-		playerPhysics.UpdatePhysics(k_shape, deltaTime);
+		// ì´ë™ ì…ë ¥ í™•ì¸
+		bool isMoving = Keyboard::isKeyPressed(Keyboard::Key::Left) || 	Keyboard::isKeyPressed(Keyboard::Key::Right);
 
+		// ë¬¼ë¦¬ ìƒíƒœë¥¼ ë¨¼ì € ê°±ì‹ 
+		playerPhysics.UpdatePhysics(
+			k_shape,
+			deltaTime);
+
+		// ë¬¼ë¦¬ ê°±ì‹  í›„ ê³µì¤‘Â·ì°©ì§€ ìƒíƒœ í™•ì¸
+		bool isInAir = IsInAir();
+		bool justLanded = wasInAir && !isInAir;
+
+		if (justLanded)
+		{
+			isLanding = true;
+		}
+
+		// ì• ë‹ˆë©”ì´ì…˜ ìš°ì„ ìˆœìœ„
+		if (isHurt)
+		{
+			// í”¼ê²© ì• ë‹ˆë©”ì´ì…˜
+			knightAnimation.Update(
+				deltaTime,
+				knightSprite);
+		}
+		else if (isAttacking)
+		{
+			UpdateAttackHitbox();
+
+			knightAnimation.UpdateAttack(
+				deltaTime,
+				knightSprite,
+				AttackEffectSprite);
+
+			if (isInBattle && !hasHitThisAttack &&
+				attackHitbox.getGlobalBounds()
+				.findIntersection(
+					hornet.GetGlobalBounds()))
+			{
+				hasHitThisAttack = true;
+
+				sf::FloatRect attackBounds = attackHitbox.getGlobalBounds();
+
+				sf::Vector2f attackCenter(
+					attackBounds.position.x +
+					attackBounds.size.x / 2.f,
+
+					attackBounds.position.y +
+					attackBounds.size.y / 2.f);
+
+				hornet.HornetTakeDamage(attackCenter);
+
+				soul += soulGain;
+
+				if (soul > maxSoul)
+				{
+					soul = maxSoul;
+				}
+
+				// ì•„ë˜ ê³µê²© ì ì¤‘ ì‹œ í¬ê³  ë°”ìš´ìŠ¤
+				if (attackDirection ==
+					KnightAttackDirection::Down)
+				{
+					playerPhysics.ApplyKnockback(
+						0.f,
+						-500.f);
+
+					isLanding = false;
+					wasInAir = true;
+				}
+			}
+		}
+	
+
+		else if (isFocusing)
+		{
+			// ê¸°ì‚¬ ë³¸ì²´ì˜ ì§‘ì¤‘ ì• ë‹ˆë©”ì´ì…˜
+			knightAnimation.SetState(
+				KnightAnimationState::Focus,
+				knightSprite);
+
+			knightAnimation.Update(
+				deltaTime,
+				knightSprite);
+
+			// íšŒë³µ ì´í™íŠ¸ë¥¼ ê¸°ì‚¬ ì¤‘ì‹¬ì— ë°°ì¹˜
+			Vector2f pos = k_shape.getPosition();
+
+			healEffectSprite.setPosition(
+				Vector2f(
+					pos.x + 60.f,
+					pos.y - 0.f));
+
+			// íšŒë³µ ì´í™íŠ¸ ì• ë‹ˆë©”ì´ì…˜ ì¬ìƒ
+			healEffectAnimation.Update(
+				deltaTime,
+				healEffectSprite);
+	
+
+			
+		}
+		else if (isLanding)
+		{
+			// ì°©ì§€ ì• ë‹ˆë©”ì´ì…˜
+			knightAnimation.SetState(
+				KnightAnimationState::Land,
+				knightSprite);
+
+			knightAnimation.Update(
+				deltaTime,
+				knightSprite);
+
+			if (knightAnimation.IsFinished())
+			{
+				isLanding = false;
+			}
+		}
+		else if (playerPhysics.isRising())
+		{
+			// ì í”„ ìƒìŠ¹ ì• ë‹ˆë©”ì´ì…˜
+			knightAnimation.SetState(
+				KnightAnimationState::Airborne,
+				knightSprite);
+
+			knightAnimation.Update(
+				deltaTime,
+				knightSprite);
+		}
+		else if (playerPhysics.isFalling())
+		{
+			// ë‚™í•˜ ì• ë‹ˆë©”ì´ì…˜
+			knightAnimation.SetState(
+				KnightAnimationState::Fall,
+				knightSprite);
+
+			knightAnimation.Update(
+				deltaTime,
+				knightSprite);
+		}
+		else if (isMoving)
+		{
+			// ë‹¬ë¦¬ê¸° ì• ë‹ˆë©”ì´ì…˜
+			knightAnimation.SetState(
+				KnightAnimationState::Run,
+				knightSprite);
+
+			knightAnimation.Update(
+				deltaTime,
+				knightSprite);
+		}
+		else
+		{
+			// ê¸°ë³¸ ëŒ€ê¸° ì• ë‹ˆë©”ì´ì…˜
+			knightAnimation.SetState(
+				KnightAnimationState::Idle,
+				knightSprite);
+
+			knightAnimation.Update(
+				deltaTime,
+				knightSprite);
+		}
+
+		
+		// ë‹¤ìŒ í”„ë ˆì„ì˜ ì°©ì§€ íŒì •ì„ ìœ„í•´ ì €ì¥
+		wasInAir = isInAir;
+
+		// ê¸°ì‚¬ê°€ ë°”ë¼ë³´ëŠ” ë°©í–¥
 		if (lookatright)
 		{
-			knightSprite.setScale(Vector2f(-1.f, 1.f));
+			knightSprite.setScale(
+			Vector2f(-0.65f, 0.65f));
 		}
 		else
 		{
-			knightSprite.setScale(Vector2f(1.f, 1.f));
+			knightSprite.setScale(
+			Vector2f(0.65f, 0.65f));
 		}
 
-		if (attackLookRight)
-		{
-			AttackEffectSprite.setScale(Vector2f(-1.f, 1.f));
-		}
-		else
-		{
-			AttackEffectSprite.setScale(Vector2f(1.f, 1.f));
-		}
-		
+		// ê¸°ì‚¬ ìŠ¤í”„ë¼ì´íŠ¸ëŠ” í•­ìƒ íˆíŠ¸ë°•ìŠ¤ë¥¼ ë”°ë¼ê°
 		Vector2f knightPos = k_shape.getPosition();
-		knightSprite.setPosition(Vector2f(knightPos.x + 20.f, knightPos.y + 50.f));
-		knightAttackSprite.setPosition(Vector2f(knightPos.x + 20.f, knightPos.y + 50.f));
-		AttackEffectSprite.setPosition(attackEffectPosition);
+		knightSprite.setPosition(Vector2f(knightPos.x + 20.f, knightPos.y + 15.f));
+
+		// ê¸°ì‚¬ ì¢Œìš° ì´ë™ ì œí•œ
+		FloatRect knightBounds = k_shape.getGlobalBounds();
+
+		if (knightBounds.position.x < moveleftlimit)
+		{
+			k_shape.move(Vector2f(180.f - knightBounds.position.x, 0.f));
+		}
+
+		knightBounds = k_shape.getGlobalBounds();
+
+		float knightRight = knightBounds.position.x + knightBounds.size.x;
+
+		if (knightRight > moverightlimit)
+		{
+			k_shape.move(Vector2f(1130.f - knightRight,	0.f));
+		}
 	}
 }
+
 
 void Knight::Render(RenderWindow& window)
 {
-	window.draw(k_shape);
+	window.draw(knightSprite);
+
 	if (isAttacking)
 	{
-		window.draw(attackHitbox);
-	
-	}
-	if (isAttacking == true)
-	{
-		window.draw(knightAttackSprite);
 		window.draw(AttackEffectSprite);
 	}
-	else
+
+	if (isFocusing)
 	{
-		window.draw(knightSprite);
+		window.draw(healEffectSprite);
 	}
-		
 }
 
-void Knight::knighTakeDamage()
+void Knight::knighTakeDamage(
+	const Vector2f& damageSource,
+	const sf::Vector2f& attackerPosition)
 {
-	if (knighthp > 0 && invincibility == false)
+	if (knighthp > 0 && !invincibility)
 	{
-		knighthp = knighthp - 1;
-		cout << "knightÀÇ Ã¼·ÂÀº" << knighthp << "¸¸Å­ ³²¾Ò½À´Ï´Ù." << endl;
-		
+		knighthp--;
+
+		hitEffectPosition = attackerPosition;
+		hitEffectRequested = true;
+
+		GetSoundManager().PlayKnightHit();
+
 		invincibility = true;
 		invincibilityclock.restart();
+
+		isHurt = true;
+		hurtClock.restart();
+
+		knightAnimation.SetState(KnightAnimationState::Recoil, knightSprite);
+
+		isFocusing = false;
+		isAttacking = false;
+
+		// ê³µê²©ì›ì´ ê¸°ì‚¬ ì˜¤ë¥¸ìª½ì— ìˆë‹¤ë©´ ì™¼ìª½ìœ¼ë¡œ ë°€ë¦¼
+		if (damageSource.x > k_shape.getPosition().x)
+		{
+			knockbackDirection = -1.f;
+		}
+		else
+		{
+			knockbackDirection = 1.f;
+		}
+
+		//ë°©í–¥ì„ ê³„ì‚°í•œ ë’¤ ì‹¤ì œ ë¬¼ë¦¬ ì†ë„ë¥¼ ì ìš©í•˜ëŠ” í•¨ìˆ˜
+		playerPhysics.ApplyKnockback(knockbackDirection * 450.f, -450.f);
+
 		k_shape.setFillColor(Color::Yellow);
 		k_shape.setOutlineColor(Color::Yellow);
-		isFocusing = false;
-		
-		if (knighthp == 0)
+
+		cout
+			<< "knightì˜ ì²´ë ¥ì€ "
+			<< knighthp
+			<< "ë§Œí¼ ë‚¨ì•˜ìŠµë‹ˆë‹¤."
+			<< endl;
+
+		if (knighthp <= 0)
 		{
-			cout << "±â»ç Ã³Ä¡" << endl;
+			knighthp = 0;
+
+			isHurt = false;
+			isAttacking = false;
+			isFocusing = false;
+
+			playerPhysics.StopHorizontalMovement();
+
+			knightAnimation.SetState(
+				KnightAnimationState::Death,
+				knightSprite);
+
 			k_shape.setFillColor(Color::White);
 			k_shape.setOutlineColor(Color::White);
+
+			cout << "ê¸°ì‚¬ ì²˜ì¹˜" << endl;
 		}
 	}
-	
 }
+
 
 bool Knight::isKnightAlive() const
 {
@@ -314,43 +720,213 @@ bool Knight::isKnightAlive() const
 	
 }
 
+void Knight::UpdateAttackHitbox()
+{
+	Vector2f pos = k_shape.getPosition();
+
+	float centerX = pos.x + 20.f;
+	float centerY = pos.y;
+
+	switch (attackDirection)
+	{
+	case KnightAttackDirection::Side:
+	{
+		// ì¢Œìš° ê³µê²© íˆíŠ¸ë°•ìŠ¤
+		attackHitbox.setSize(
+			Vector2f(90.f, 55.f));
+
+		if (attackLookRight)
+		{
+			attackHitbox.setOrigin(
+				Vector2f(0.f, 27.5f));
+
+			attackHitbox.setPosition(
+				Vector2f(
+					pos.x + 40.f,
+					pos.y));
+		}
+		else
+		{
+			attackHitbox.setOrigin(
+				Vector2f(90.f, 27.5f));
+
+			attackHitbox.setPosition(
+				Vector2f(
+					pos.x,
+					pos.y));
+		}
+
+		AttackEffectSprite.setOrigin(
+			Vector2f(177.5f, 181.f));
+
+		AttackEffectSprite.setPosition(
+			Vector2f(
+				centerX,
+				pos.y + 40.f));
+
+		if (attackLookRight)
+		{
+			AttackEffectSprite.setScale(
+				Vector2f(-0.65f, 0.65f));
+		}
+		else
+		{
+			AttackEffectSprite.setScale(
+				Vector2f(0.65f, 0.65f));
+		}
+		break;
+	}
+
+	case KnightAttackDirection::Up:
+	{
+		// ìœ„ ê³µê²© íˆíŠ¸ë°•ìŠ¤
+		attackHitbox.setSize(
+			Vector2f(50.f, 70.f));
+
+		attackHitbox.setOrigin(
+			Vector2f(25.f, 70.f));
+
+		attackHitbox.setPosition(
+			Vector2f(
+				centerX,
+				centerY));
+
+		// ìœ„ ê³µê²© ì´í™íŠ¸
+		AttackEffectSprite.setOrigin(
+			Vector2f(84.5f, 300.f));
+
+		AttackEffectSprite.setPosition(
+			Vector2f(
+				centerX,
+				centerY));
+
+		if (attackLookRight)
+		{
+			AttackEffectSprite.setScale(
+				Vector2f(-0.35f, 0.35f));
+		}
+		else
+		{
+			AttackEffectSprite.setScale(
+				Vector2f(0.35f, 0.35f));
+		}
+
+		break;
+	}
+
+	case KnightAttackDirection::Down:
+	{
+		// ì•„ë˜ ê³µê²© íˆíŠ¸ë°•ìŠ¤
+		attackHitbox.setSize(
+			Vector2f(50.f, 40.f));
+
+		attackHitbox.setOrigin(
+			Vector2f(25.f, 0.f));
+
+		attackHitbox.setPosition(
+			Vector2f(
+				centerX,
+				centerY));
+
+		// ì•„ë˜ ê³µê²© ì´í™íŠ¸
+		AttackEffectSprite.setOrigin(
+			Vector2f(91.f, 0.f));
+
+		AttackEffectSprite.setPosition(
+			Vector2f(
+				centerX,
+				centerY));
+
+		if (attackLookRight)
+		{
+			AttackEffectSprite.setScale(
+				Vector2f(-0.35f, 0.35f));
+		}
+		else
+		{
+			AttackEffectSprite.setScale(
+				Vector2f(0.35f, 0.35f));
+		}
+
+		break;
+	}
+	}
+}
+
 void Knight::Reset(float startX, float startY)
 {
-	// Ã¼·Â°ú À§Ä¡ ÃÊ±âÈ­
-	knighthp = 5;
+	// ì²´ë ¥ê³¼ ìœ„ì¹˜ ì´ˆê¸°í™”
+	knighthp = maxknighthp;
 	k_shape.setPosition(Vector2f(startX, startY));
 
-	//¿ÜÇü ÃÊ±âÈ­
+	//ì™¸í˜• ì´ˆê¸°í™”
 	k_shape.setFillColor(Color::Blue);
 	k_shape.setOutlineColor(Color::Blue);
 
-	//ÇÇ°İ»óÅÂ ÃÊ±âÈ­
+	//í”¼ê²©ìƒíƒœ ì´ˆê¸°í™”
 	invincibility = false;
 	invincibilityclock.restart();
 
-	//°ø°İ»óÅÂ ÃÊ±âÈ­
+	//ê³µê²©ìƒíƒœ ì´ˆê¸°í™”
 	isAttacking = false;
 	attackClock.restart();
 	cooldownClock.restart();
 	canAttack = true;
 	lookatright = true;
 
-	//¹°¸® »óÅÂ ÃÊ±âÈ­
+	//ë¬¼ë¦¬ ìƒíƒœ ì´ˆê¸°í™”
 	playerPhysics = GameInfo();
 	playerPhysics.SetPhysicsSimulate(true);
 
-	// °ø°İ È÷Æ®¹Ú½º À§Ä¡ ÃÊ±âÈ­
+	// ê³µê²© íˆíŠ¸ë°•ìŠ¤ ìœ„ì¹˜ ì´ˆê¸°í™”
 	attackHitbox.setPosition(Vector2f(startX + 50.f, startY));
 
-	//¿µÈ¥ÃÊ±âÈ­
+	//ì˜í˜¼ì´ˆê¸°í™”
 	soul = 0;
 
-	//ÁıÁß»óÅÂ ÃÊ±âÈ­
+	//ì§‘ì¤‘ìƒíƒœ ì´ˆê¸°í™”
 	canStartFocus = true;
 	isFocusing = false;
 
-	//Á¡ÇÁ Å° ÀÔ·Â»óÅÂ ÃÊ±âÈ­
+	//ì í”„ í‚¤ ì…ë ¥ìƒíƒœ ì´ˆê¸°í™”
 	wasJumpKeyDown = false;
+
+	//ë„‰ë°±ì„ ë°›ì•˜ì„ ë•Œ ì´ˆê¸°í™”
+	isHurt = false;
+	knockbackDirection = 0.f;
+	hurtClock.restart();
+
+	//Animation ì´ˆê¸°í™”
+	knightAnimation.Reset(knightSprite);
+	wasInAir = false;
+	isLanding = false;
+
+	//ê³µê²©ë°©í–¥ ì´ˆê¸°í™”
+	attackDirection =
+		KnightAttackDirection::Side;
+
+	hasHitThisAttack = false;
+	attackLookRight = true;
+	isRespawning = false;
+
+	knightSprite.setPosition(Vector2f(startX + 20.f, startY + 15.f));
+
+	//ì†Œìš¸ ì´ˆê¸°í™”
+	soul = 0;
+}
+
+void Knight::StartRespawnAnimation()
+{
+	isRespawning = true;
+	isAttacking = false;
+	isFocusing = false;
+	isHurt = false;
+
+	playerPhysics.Land();
+
+	knightAnimation.SetState(
+		KnightAnimationState::Respawn,
+		knightSprite);
 }
 
 float Knight::knightsoul()
@@ -371,4 +947,57 @@ int Knight::knighthealth()
 bool Knight::IsInAir() const
 {
 	return !playerPhysics.isGrounded();
+}
+
+bool Knight::IsDeathAnimationFinished() const
+{
+	return knightAnimation.IsFinished();
+}
+
+void Knight::SetMoveRange(float left, float right)
+{
+	moveleftlimit = left;
+	moverightlimit = right;
+}
+
+void Knight::setMaxSoul(float knightmaxsoul)
+{
+	maxSoul = knightmaxsoul;
+}
+
+bool Knight::IsAttacking() const
+{
+	return isAttacking;
+}
+
+FloatRect Knight::GetAttackGlobalBounds() const
+{
+	return attackHitbox.getGlobalBounds();
+}
+
+void Knight::RestoreSoulToMax()
+{
+	soul = maxSoul;
+}
+
+bool Knight::ConsumeHitEffect(sf::Vector2f& outPosition)
+{
+	if (hitEffectRequested == false)
+	{
+		return false;
+	}
+
+	outPosition = hitEffectPosition;
+	hitEffectRequested = false;
+
+	return true;
+}
+
+void Knight::SetPosition(const sf::Vector2f& position)
+{
+	k_shape.setPosition(position);
+
+	knightSprite.setPosition(sf::Vector2f(
+		position.x + 20.f,
+		position.y + 40.f));
 }
