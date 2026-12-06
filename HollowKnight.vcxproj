@@ -132,16 +132,32 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="BattleUI.cpp" />
+    <ClCompile Include="EffectEtcAnimation.cpp" />
     <ClCompile Include="GameInfo.cpp" />
+    <ClCompile Include="HornetAnimation.cpp" />
+    <ClCompile Include="KnightAnimation.cpp" />
+    <ClCompile Include="Game.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="Hornet.cpp" />
     <ClCompile Include="Knight.cpp" />
+    <ClCompile Include="MainMenuAnimation.cpp" />
+    <ClCompile Include="Shade.cpp" />
+    <ClCompile Include="ShadeAnimation.cpp" />
+    <ClCompile Include="SoundManager.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="BattleUI.h" />
+    <ClInclude Include="EffectEtcAnimation.h" />
+    <ClInclude Include="Game.h" />
     <ClInclude Include="GameInfo.h" />
     <ClInclude Include="Hornet.h" />
+    <ClInclude Include="HornetAnimation.h" />
     <ClInclude Include="Knight.h" />
+    <ClInclude Include="KnightAnimation.h" />
+    <ClInclude Include="MainMenuAnimation.h" />
+    <ClInclude Include="Shade.h" />
+    <ClInclude Include="ShadeAnimation.h" />
+    <ClInclude Include="SoundManager.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

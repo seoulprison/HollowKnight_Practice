@@ -1,4 +1,4 @@
-#include "GameInfo.h"
+﻿#include "GameInfo.h"
 
 
 void GameInfo::SetPhysicsSimulate(bool Physics)
@@ -102,4 +102,18 @@ void GameInfo::StopInAir()
 	m_VelocityX = 0.f;
 	m_VelocityY = 0.f;
 	m_Ground = false;
+}
+
+void GameInfo::ApplyKnockback(float velocityX, float velocityY)
+{
+	m_VelocityX = velocityX;
+	m_VelocityY = velocityY;
+
+	// 지상에서 맞아도 공중으로 띄움
+	m_Ground = false;
+}
+
+void GameInfo::StopHorizontalMovement()
+{
+	m_VelocityX = 0.f;
 }
