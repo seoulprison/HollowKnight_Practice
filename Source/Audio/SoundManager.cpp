@@ -1,4 +1,4 @@
-#include "SoundManager.h"
+#include "Audio/SoundManager.h"
 
 SoundManager::SoundManager() :knightHitSound(knightHitBuffer), knightAttackSound1(knightAttackBuffer1), knightAttackSound2(knightAttackBuffer2)
 , knightAttackSound3(knightAttackBuffer3), knightAttackSound4(knightAttackBuffer4), knightAttackSound5(knightAttackBuffer5), hornetBossFightStartSound(hornetBossFightStartBuffer),

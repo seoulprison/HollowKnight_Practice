@@ -1,96 +1,111 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
-    <Filter Include="소스 파일">
-      <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
-      <Extensions>cpp;c;cc;cxx;c++;cppm;ixx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
+    <Filter Include="Source">
+      <UniqueIdentifier>{590A2F5C-17F3-4D7B-BA1F-7DF964D0A69E}</UniqueIdentifier>
     </Filter>
-    <Filter Include="헤더 파일">
-      <UniqueIdentifier>{93995380-89BD-4b04-88EB-625FBE52EBFB}</UniqueIdentifier>
-      <Extensions>h;hh;hpp;hxx;h++;hm;inl;inc;ipp;xsd</Extensions>
+    <Filter Include="Source\Audio">
+      <UniqueIdentifier>{A3F88F82-6CE2-4385-A34A-9B94608632C2}</UniqueIdentifier>
     </Filter>
-    <Filter Include="리소스 파일">
-      <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
-      <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
+    <Filter Include="Source\Core">
+      <UniqueIdentifier>{26B6716D-1A95-4941-9F7C-1D6F8757E3E4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Effects">
+      <UniqueIdentifier>{0CCC3C56-DD03-4CF3-972D-1140A38B9FC5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Hornet">
+      <UniqueIdentifier>{DDCA5E75-806D-4439-A679-CBE83375E4ED}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Knight">
+      <UniqueIdentifier>{15E79EEB-D000-4966-B871-1B55D995C105}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Physics">
+      <UniqueIdentifier>{DBE3D8F8-8B1A-4F52-BDA9-F465295F923C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Shade">
+      <UniqueIdentifier>{DEE37456-C60A-41A2-8064-CFF57E421527}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\UI">
+      <UniqueIdentifier>{924FC179-BD42-4342-8430-80EF35F73114}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="Game.cpp">
-      <Filter>소스 파일</Filter>
+    <ClCompile Include="Source\Audio\SoundManager.cpp">
+      <Filter></Filter>
     </ClCompile>
-    <ClCompile Include="main.cpp">
-      <Filter>소스 파일</Filter>
+    <ClCompile Include="Source\Core\Game.cpp">
+      <Filter></Filter>
     </ClCompile>
-    <ClCompile Include="GameInfo.cpp">
-      <Filter>소스 파일</Filter>
+    <ClCompile Include="Source\Effects\EffectEtcAnimation.cpp">
+      <Filter></Filter>
     </ClCompile>
-    <ClCompile Include="Hornet.cpp">
-      <Filter>소스 파일</Filter>
+    <ClCompile Include="Source\Hornet\Hornet.cpp">
+      <Filter></Filter>
     </ClCompile>
-    <ClCompile Include="Knight.cpp">
-      <Filter>소스 파일</Filter>
+    <ClCompile Include="Source\Hornet\HornetAnimation.cpp">
+      <Filter></Filter>
     </ClCompile>
-    <ClCompile Include="BattleUI.cpp">
-      <Filter>소스 파일</Filter>
+    <ClCompile Include="Source\Knight\Knight.cpp">
+      <Filter></Filter>
     </ClCompile>
-    <ClCompile Include="KnightAnimation.cpp">
-      <Filter>소스 파일</Filter>
+    <ClCompile Include="Source\Knight\KnightAnimation.cpp">
+      <Filter></Filter>
     </ClCompile>
-    <ClCompile Include="HornetAnimation.cpp">
-      <Filter>소스 파일</Filter>
+    <ClCompile Include="Source\Physics\GameInfo.cpp">
+      <Filter></Filter>
     </ClCompile>
-    <ClCompile Include="MainMenuAnimation.cpp">
-      <Filter>소스 파일</Filter>
+    <ClCompile Include="Source\Shade\Shade.cpp">
+      <Filter></Filter>
     </ClCompile>
-    <ClCompile Include="SoundManager.cpp">
-      <Filter>소스 파일</Filter>
+    <ClCompile Include="Source\Shade\ShadeAnimation.cpp">
+      <Filter></Filter>
     </ClCompile>
-    <ClCompile Include="Shade.cpp">
-      <Filter>소스 파일</Filter>
+    <ClCompile Include="Source\UI\BattleUI.cpp">
+      <Filter></Filter>
     </ClCompile>
-    <ClCompile Include="ShadeAnimation.cpp">
-      <Filter>소스 파일</Filter>
+    <ClCompile Include="Source\UI\MainMenuAnimation.cpp">
+      <Filter></Filter>
     </ClCompile>
-    <ClCompile Include="EffectEtcAnimation.cpp">
-      <Filter>소스 파일</Filter>
+    <ClCompile Include="Source\main.cpp">
+      <Filter></Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="Game.h">
-      <Filter>헤더 파일</Filter>
+    <ClInclude Include="Source\Audio\SoundManager.h">
+      <Filter></Filter>
     </ClInclude>
-    <ClInclude Include="GameInfo.h">
-      <Filter>헤더 파일</Filter>
+    <ClInclude Include="Source\Core\Game.h">
+      <Filter></Filter>
     </ClInclude>
-    <ClInclude Include="Hornet.h">
-      <Filter>헤더 파일</Filter>
+    <ClInclude Include="Source\Effects\EffectEtcAnimation.h">
+      <Filter></Filter>
     </ClInclude>
-    <ClInclude Include="Knight.h">
-      <Filter>헤더 파일</Filter>
+    <ClInclude Include="Source\Hornet\Hornet.h">
+      <Filter></Filter>
     </ClInclude>
-    <ClInclude Include="BattleUI.h">
-      <Filter>헤더 파일</Filter>
+    <ClInclude Include="Source\Hornet\HornetAnimation.h">
+      <Filter></Filter>
     </ClInclude>
-    <ClInclude Include="KnightAnimation.h">
-      <Filter>헤더 파일</Filter>
+    <ClInclude Include="Source\Knight\Knight.h">
+      <Filter></Filter>
     </ClInclude>
-    <ClInclude Include="HornetAnimation.h">
-      <Filter>헤더 파일</Filter>
+    <ClInclude Include="Source\Knight\KnightAnimation.h">
+      <Filter></Filter>
     </ClInclude>
-    <ClInclude Include="MainMenuAnimation.h">
-      <Filter>헤더 파일</Filter>
+    <ClInclude Include="Source\Physics\GameInfo.h">
+      <Filter></Filter>
     </ClInclude>
-    <ClInclude Include="SoundManager.h">
-      <Filter>헤더 파일</Filter>
+    <ClInclude Include="Source\Shade\Shade.h">
+      <Filter></Filter>
     </ClInclude>
-    <ClInclude Include="Shade.h">
-      <Filter>헤더 파일</Filter>
+    <ClInclude Include="Source\Shade\ShadeAnimation.h">
+      <Filter></Filter>
     </ClInclude>
-    <ClInclude Include="ShadeAnimation.h">
-      <Filter>헤더 파일</Filter>
+    <ClInclude Include="Source\UI\BattleUI.h">
+      <Filter></Filter>
     </ClInclude>
-    <ClInclude Include="EffectEtcAnimation.h">
-      <Filter>헤더 파일</Filter>
+    <ClInclude Include="Source\UI\MainMenuAnimation.h">
+      <Filter></Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

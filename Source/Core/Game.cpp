@@ -1,10 +1,10 @@
-﻿#include "Game.h"
+﻿#include "Core/Game.h"
 
 #include <algorithm>
 #include <cmath>
 #include <iostream>
 
-#include "SoundManager.h"
+#include "Audio/SoundManager.h"
 
 using namespace sf;
 using std::cout;

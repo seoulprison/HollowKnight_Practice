@@ -1,9 +1,9 @@
-﻿#include "Knight.h"
+﻿#include "Knight/Knight.h"
 #include <SFML/Graphics.hpp>
-#include "GameInfo.h"
-#include "Hornet.h"
+#include "Physics/GameInfo.h"
+#include "Hornet/Hornet.h"
 #include <iostream>
-#include "SoundManager.h"
+#include "Audio/SoundManager.h"
 #include <cstdlib>
 #include <ctime>
 

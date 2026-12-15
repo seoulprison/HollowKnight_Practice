@@ -1,11 +1,8 @@
 ﻿#pragma once
 #include <SFML/Graphics.hpp>
-#include "GameInfo.h"
+#include "Physics/GameInfo.h"
 #include <iostream>
-#include "HornetAnimation.h"
-
-using namespace std;
-using namespace sf;
+#include "Hornet/HornetAnimation.h"
 
 //Hornet의 공격패턴
 enum class HornetState
@@ -71,7 +68,6 @@ enum class JumpFollowUp
 	HarpoonThread
 };
 
-
 //대화 애니메이션
 enum class HornetDialogueAnimation
 {
@@ -83,24 +79,24 @@ enum class HornetDialogueAnimation
 class Hornet
 {
 private:
-	Texture hornetTexture;
-	Sprite hornetSprite;
+	sf::Texture hornetTexture;
+	sf::Sprite hornetSprite;
 	HornetAnimation hornetAnimation;
 	
 	//호넷 구성을 위한 재료
-	RectangleShape m_shape;
+	sf::RectangleShape m_shape;
 	HornetState m_state;
 	HornetState nextpattern;
 
 	//호넷의 랜덤 패턴을 위한 시계
-	Clock m_patternClock;
+	sf::Clock m_patternClock;
 
 	//호넷 대쉬패턴을 위한 정의
-	Clock m_dashTimer;
+	sf::Clock m_dashTimer;
 	float m_speed;
 	float m_dashDuration;
-	Vector2f m_dashDirection;
-	Vector2f m_1phaseDash;
+	sf::Vector2f m_dashDirection;
+	sf::Vector2f m_1phaseDash;
 
 	//호넷이 살았는지 죽었는지
 	bool isHornetDead = false;
@@ -112,7 +108,7 @@ private:
 	GameInfo hornetPhysics;
 
 	//호넷의 Step Pattern을 위한 정의
-	Clock m_stepTimer;
+	sf::Clock m_stepTimer;
 	float m_stepDuration = 0.5f;
 	float m_stepDirection;
 	
@@ -121,22 +117,22 @@ private:
 	float m_jumpDirection = 1.f;
 
 	//호넷의 바늘 투척 패턴을 위한 정의
-	RectangleShape t_shape;
+	sf::RectangleShape t_shape;
 	bool isNailThrowing = false;
-	Vector2f nailDirection;
+	sf::Vector2f nailDirection;
 	float t_speed;
 
 	//호넷 바늘 수거를 위한 패턴
-	Clock nailThrowClock;
-	Vector2f returnDirection;
+	sf::Clock nailThrowClock;
+	sf::Vector2f returnDirection;
 
 	//호넷이 오른쪽을 바라보고 있는가?(우선 디폴트가 오른쪽)
 	bool HornetLooksRight = true;
 
 	//Harpoon Thread 패턴을 위한것
-	CircleShape threadHitBox;
+	sf::CircleShape threadHitBox;
 	float threadRadius = 110.0f;
-	Clock threadTimer;
+	sf::Clock threadTimer;
 	float threadDuration = 1.0f;
 	bool isThreadHapoon = false;
 
@@ -145,13 +141,13 @@ private:
 
 	//stamp 패턴을 위한 함수
 	StampPatterns stampPatterns = StampPatterns::StampRise;
-	Clock stampRiseTimer;
+	sf::Clock stampRiseTimer;
 	float stampRiseDuration = 0.25f;
-	Clock stampWaitTimer;
+	sf::Clock stampWaitTimer;
 	float stampWaitDuration = 0.3f;
 
 	//공격전 전조를 위한 함수
-	Clock beforePatternTimer;
+	sf::Clock beforePatternTimer;
 	float BeforePatternDuration = 0.3f;
 	float m_currentWarningDuration = 0.2f;
 
@@ -159,14 +155,14 @@ private:
 	void StartBeforePattern();
 
 	//JumpPattern을 위한 함수
-	Clock m_jumpTimer;
+	sf::Clock m_jumpTimer;
 	float m_airHarpoonDelay = 0.15f;
 	bool m_isAirHarpoon = false;
 
 	//호넷이 탈출 하는지 하지 않는지
 	bool m_isEscaping = false;
-	Vector2f m_escapeTarget;
-	Vector2f m_escapeDirection;
+	sf::Vector2f m_escapeTarget;
+	sf::Vector2f m_escapeDirection;
 
 	//현재 호넷이 지상인지 아닌지
 	bool wasInAir = false;
@@ -179,42 +175,42 @@ private:
 	int staggerHitCount = 0;
 	int hitsUntilStagger = 6;
 
-	Clock staggerClock;
+	sf::Clock staggerClock;
 	float staggerDuration = 2.f;
 
 	//호넷 패턴 이펙트를 위한 함수
-	Texture dashEffectTexture;
-	Sprite dashEffectSprite;
+	sf::Texture dashEffectTexture;
+	sf::Sprite dashEffectSprite;
 
 	//호넷 패턴 중 Needle Thorw를 위한 함수
-	Texture needleTexture;
-	Sprite needleSprite;
+	sf::Texture needleTexture;
+	sf::Sprite needleSprite;
 
 	//호넷 패턴 중 Needle Thread를 위한 함수
-	Texture needleThreadTexture;
-	Sprite needleThreadSprite;
+	sf::Texture needleThreadTexture;
+	sf::Sprite needleThreadSprite;
 
 	//호넷 패턴 중 Throw Effect를 위한 함수
-	Texture throwEffectTexture;
-	Sprite throwEffectSprite;
+	sf::Texture throwEffectTexture;
+	sf::Sprite throwEffectSprite;
 
 	// 호넷 패턴 중 Sphere Ball을 위한 함수
-	Texture sphereBallTexture;
-	Sprite sphereBallSprite;
+	sf::Texture sphereBallTexture;
+	sf::Sprite sphereBallSprite;
 
 	//Throw Effect가 재생되는지 판단하는 함수
 	bool isThrowEffectPlaying = false;
 
 	//패배 연출
-	Clock woundedClock;
+	sf::Clock woundedClock;
 	float woundedDuration = 1.0f;
 
-	Clock escapeAnticClock;
+	sf::Clock escapeAnticClock;
 	float escapeAnticDuration = 0.3f;
 
-	Vector2f escapeAnchor;
+	sf::Vector2f escapeAnchor;
 
-	Vector2f escapeDirection;
+	sf::Vector2f escapeDirection;
 	float escapeSpeed = 700.f;
 
 	bool escapeFinished = false;
@@ -230,32 +226,32 @@ private:
 	JumpFollowUp ChooseJumpFollowUp() const;
 
 	// 상태 머신: 상태별 업데이트
-	void UpdateState(float deltaTime, const Vector2f& playerPos);
-	void UpdateBeforePattern(const Vector2f& playerPos);
+	void UpdateState(float deltaTime, const sf::Vector2f& playerPos);
+	void UpdateBeforePattern(const sf::Vector2f& playerPos);
 	void UpdateStep(float deltaTime);
-	void UpdateJump(const Vector2f& playerPos);
+	void UpdateJump(const sf::Vector2f& playerPos);
 	void UpdateHarpoonAirAntic();
 	void UpdateDash(float deltaTime);
-	void UpdateThrowNail(float deltaTime, const Vector2f& playerPos);
+	void UpdateThrowNail(float deltaTime, const sf::Vector2f& playerPos);
 	void UpdateStun();
 	void UpdateReturnNail(float deltaTime);
 	void UpdateHarpoonThread(float deltaTime);
 	void UpdateHarpoonRecover();
-	void UpdateStamp(float deltaTime, const Vector2f& playerPos);
+	void UpdateStamp(float deltaTime, const sf::Vector2f& playerPos);
 	void UpdateWounded();
 	void UpdateEscapeAntic();
 	void UpdateEscape(float deltaTime);
 
 	// 패턴 시작
-	void BeginPattern(HornetState pattern, const Vector2f& playerPos);
-	void BeginDash(const Vector2f& playerPos);
+	void BeginPattern(HornetState pattern, const sf::Vector2f& playerPos);
+	void BeginDash(const sf::Vector2f& playerPos);
 	void BeginHarpoonThread();
 	void BeginStamp();
-	void BeginStep(const Vector2f& playerPos);
-	void BeginJump(const Vector2f& playerPos);
-	void BeginBackstep(const Vector2f& playerPos);
+	void BeginStep(const sf::Vector2f& playerPos);
+	void BeginJump(const sf::Vector2f& playerPos);
+	void BeginBackstep(const sf::Vector2f& playerPos);
 	void StartHarpoonThread();
-	void FreezeAndAimStamp(const Vector2f& playerPos);
+	void FreezeAndAimStamp(const sf::Vector2f& playerPos);
 
 	// 이동 / 물리 / 히트박스
 	void ResetBodyHitbox();
@@ -272,8 +268,8 @@ private:
 	float FacingScaleX() const;
 
 	// 이펙트 / 스프라이트
-	void PlaceThreadBetween(const Vector2f& from, const Vector2f& to);
-	void ApplyDiveRotation(Sprite& sprite) const;
+	void PlaceThreadBetween(const sf::Vector2f& from, const sf::Vector2f& to);
+	void ApplyDiveRotation(sf::Sprite& sprite) const;
 	void UpdateEscapeThread(float deltaTime);
 	void UpdateNeedleEffects(float deltaTime);
 	void UpdateThrowEffect(float deltaTime);
@@ -288,19 +284,19 @@ public:
 	Hornet(float startX, float startY);
 
 	//Hornet의 판정을 나타내는 함수
-	void Update(float deltaTime, const Vector2f& playerPos, bool IsInAir);
-	void Render(RenderWindow& window);
+	void Update(float deltaTime, const sf::Vector2f& playerPos, bool IsInAir);
+	void Render(sf::RenderWindow& window);
 	//호넷의 페이즈를 나누는 함수
 	void HornetTakeDamage(const sf::Vector2f& hitPosition);
 	bool isHornetAlive();
 	bool HornetThrowsNail() const;
-	FloatRect NailDamageRange() const;
+	sf::FloatRect NailDamageRange() const;
 	bool HornetHapoonThreads();
-	FloatRect ThreadsDamageRange() const;
+	sf::FloatRect ThreadsDamageRange() const;
 
 	//충돌 판정이나 위치를 가져오기 위한 함수
-	FloatRect GetGlobalBounds() const { return m_shape.getGlobalBounds(); }
-	Vector2f GetPosition() const { return m_shape.getPosition(); }
+	sf::FloatRect GetGlobalBounds() const { return m_shape.getGlobalBounds(); }
+	sf::Vector2f GetPosition() const { return m_shape.getPosition(); }
 
 	//리셋 되는 함수
 	void HornetReset(float startX, float startY);

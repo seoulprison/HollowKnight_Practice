@@ -1,4 +1,4 @@
-﻿#include "GameInfo.h"
+﻿#include "Physics/GameInfo.h"
 
 
 void GameInfo::SetPhysicsSimulate(bool Physics)

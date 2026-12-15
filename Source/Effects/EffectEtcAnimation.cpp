@@ -1,4 +1,4 @@
-﻿#include "EffectEtcAnimation.h"
+﻿#include "Effects/EffectEtcAnimation.h"
 
 #include <iostream>
 #include <sstream>

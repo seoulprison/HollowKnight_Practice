@@ -1,9 +1,9 @@
-﻿#include "KnightAnimation.h"
+﻿#include "Knight/KnightAnimation.h"
 
 #include <iostream>
 #include <sstream>
 #include <iomanip>
-#include "MainMenuAnimation.h"
+#include "UI/MainMenuAnimation.h"
 
 bool KnightAnimation::LoadFrames(
 	std::vector<sf::Texture>& frames,

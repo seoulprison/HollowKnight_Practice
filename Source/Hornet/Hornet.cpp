@@ -1,11 +1,11 @@
-﻿#include "Hornet.h"
+﻿#include "Hornet/Hornet.h"
 #include <cstdlib>
 #include <ctime>
-#include "Knight.h"
+#include "Knight/Knight.h"
 #include <iostream>
-#include "GameInfo.h"
+#include "Physics/GameInfo.h"
 #include <cmath>
-#include "SoundManager.h"
+#include "Audio/SoundManager.h"
 
 using namespace std;
 using namespace sf;

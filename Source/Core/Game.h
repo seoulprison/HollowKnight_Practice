@@ -4,12 +4,12 @@
 #include <SFML/Audio.hpp>
 #include <vector>
 
-#include "Hornet.h"
-#include "Knight.h"
-#include "Shade.h"
-#include "BattleUI.h"
-#include "MainMenuAnimation.h"
-#include "EffectEtcAnimation.h"
+#include "Hornet/Hornet.h"
+#include "Knight/Knight.h"
+#include "Shade/Shade.h"
+#include "UI/BattleUI.h"
+#include "UI/MainMenuAnimation.h"
+#include "Effects/EffectEtcAnimation.h"
 
 //=====================================================================
 // 게임 전체에서 쓰는 숫자들을 한 곳에 모아둔다. (매직 넘버 제거)

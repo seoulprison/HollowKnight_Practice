@@ -72,6 +72,7 @@
   <PropertyGroup Label="UserMacros" />
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
+      <AdditionalIncludeDirectories>$(ProjectDir)Source;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <WarningLevel>Level3</WarningLevel>
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>WIN32;_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
@@ -84,6 +85,7 @@
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <ClCompile>
+      <AdditionalIncludeDirectories>$(ProjectDir)Source;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <WarningLevel>Level3</WarningLevel>
       <FunctionLevelLinking>true</FunctionLevelLinking>
       <IntrinsicFunctions>true</IntrinsicFunctions>
@@ -102,7 +104,7 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>C:\SFML\SFML-3.1.0\include</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)Source;C:\SFML\SFML-3.1.0\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpp20</LanguageStandard>
     </ClCompile>
     <Link>
@@ -121,7 +123,7 @@
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>C:\SFML\SFML-3.1.0\include</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)Source;C:\SFML\SFML-3.1.0\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -131,35 +133,35 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="BattleUI.cpp" />
-    <ClCompile Include="EffectEtcAnimation.cpp" />
-    <ClCompile Include="GameInfo.cpp" />
-    <ClCompile Include="HornetAnimation.cpp" />
-    <ClCompile Include="KnightAnimation.cpp" />
-    <ClCompile Include="Game.cpp" />
-    <ClCompile Include="main.cpp" />
-    <ClCompile Include="Hornet.cpp" />
-    <ClCompile Include="Knight.cpp" />
-    <ClCompile Include="MainMenuAnimation.cpp" />
-    <ClCompile Include="Shade.cpp" />
-    <ClCompile Include="ShadeAnimation.cpp" />
-    <ClCompile Include="SoundManager.cpp" />
+    <ClCompile Include="Source\Audio\SoundManager.cpp" />
+    <ClCompile Include="Source\Core\Game.cpp" />
+    <ClCompile Include="Source\Effects\EffectEtcAnimation.cpp" />
+    <ClCompile Include="Source\Hornet\Hornet.cpp" />
+    <ClCompile Include="Source\Hornet\HornetAnimation.cpp" />
+    <ClCompile Include="Source\Knight\Knight.cpp" />
+    <ClCompile Include="Source\Knight\KnightAnimation.cpp" />
+    <ClCompile Include="Source\Physics\GameInfo.cpp" />
+    <ClCompile Include="Source\Shade\Shade.cpp" />
+    <ClCompile Include="Source\Shade\ShadeAnimation.cpp" />
+    <ClCompile Include="Source\UI\BattleUI.cpp" />
+    <ClCompile Include="Source\UI\MainMenuAnimation.cpp" />
+    <ClCompile Include="Source\main.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="BattleUI.h" />
-    <ClInclude Include="EffectEtcAnimation.h" />
-    <ClInclude Include="Game.h" />
-    <ClInclude Include="GameInfo.h" />
-    <ClInclude Include="Hornet.h" />
-    <ClInclude Include="HornetAnimation.h" />
-    <ClInclude Include="Knight.h" />
-    <ClInclude Include="KnightAnimation.h" />
-    <ClInclude Include="MainMenuAnimation.h" />
-    <ClInclude Include="Shade.h" />
-    <ClInclude Include="ShadeAnimation.h" />
-    <ClInclude Include="SoundManager.h" />
+    <ClInclude Include="Source\Audio\SoundManager.h" />
+    <ClInclude Include="Source\Core\Game.h" />
+    <ClInclude Include="Source\Effects\EffectEtcAnimation.h" />
+    <ClInclude Include="Source\Hornet\Hornet.h" />
+    <ClInclude Include="Source\Hornet\HornetAnimation.h" />
+    <ClInclude Include="Source\Knight\Knight.h" />
+    <ClInclude Include="Source\Knight\KnightAnimation.h" />
+    <ClInclude Include="Source\Physics\GameInfo.h" />
+    <ClInclude Include="Source\Shade\Shade.h" />
+    <ClInclude Include="Source\Shade\ShadeAnimation.h" />
+    <ClInclude Include="Source\UI\BattleUI.h" />
+    <ClInclude Include="Source\UI\MainMenuAnimation.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>
-</Project>
+</Project>
