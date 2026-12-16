@@ -128,4 +128,4 @@ Source/
 - 처음에는 동작을 우선해 클래스가 커졌습니다 (`Hornet.cpp` 약 1,700줄). 다시 만든다면 패턴마다 클래스를 나누는 **상태 패턴**으로 분리하겠습니다.
 - 디버그 출력(`cout`)과 `rand()`를 그대로 쓰고 있습니다. 로그 레벨을 둔 로거와 `<random>` 엔진으로 바꾸면 테스트와 재현이 쉬워집니다.
 - 사운드 버퍼·텍스처를 멤버로 하나씩 선언했는데, 개수가 많아지면서 **데이터 기반 로딩**(목록 파일 + 컨테이너)이 필요하다는 것을 배웠습니다.
-- 이후 프로젝트([DiffusionSim](https://github.com/seoulprison/DiffusionSim))에서는 CMake, 단위 테스트, CI를 처음부터 적용했습니다.
+- 이후 프로젝트([DiffusionSim](https://github.com/seoulprison/VirtualFab-DiffusionSim))에서는 CMake, 단위 테스트, CI를 처음부터 적용했습니다.
